@@ -64,6 +64,24 @@ fn counter(count: u32) -> ViewTree {
 草稿、选区和输入法组合文本留在宿主。用户点击“提交给插件”后，插件才收到文本。
 若要发送给设备，仍需检查目标和发送权限。更新 SDK 后请重新构建 Wasm 组件。
 
+## 等待设备回执
+
+通过 `host::env_request_id()` 为每次新操作取得独立编号。先登记目标设备、编号和期限，再发送。
+`host::env_monotonic_ms()` 返回当前宿主进程经过的毫秒数。期限只在本进程内比较，不能写入持久存储或发送给另一台设备作比较。
+
+在 `interact` 中返回 `ViewEffect::RefreshAt(deadline)`。宿主立即读一次页面，并在期限到达时再提醒一次。
+桌面端每页只保留一个期限，最长 60 秒。新期限会替换旧值。一般状态通知不会取消提醒。
+已有回执时直接显示结果。超过期限仍无回执时提示用户检查对端，避免自动重复执行。
+
+```rust
+use synra_plugin_sdk::{host, views::ViewEffect};
+
+fn wait_for_reply(deadline: &mut u64) -> ViewEffect {
+    *deadline = host::env_monotonic_ms().saturating_add(5_000);
+    ViewEffect::RefreshAt(*deadline)
+}
+```
+
 ## 使用权限
 
 读取设备前先调用 `host::env_can("device:list")`。分别展示未授权、列表为空和读取失败三种状态。宿主在实际调用时再次检查授权。

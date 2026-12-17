@@ -70,6 +70,27 @@ Check `event.input` in `interact`. Buttons use `ViewInput::Press` and files use
 The plugin receives text only when the user submits. Check the target and grants separately
 before sending to a device. Rebuild the Wasm component after updating the SDK.
 
+## Wait for a device reply
+
+Use `host::env_request_id()` for each new operation. Record the expected peer, ID and
+deadline before sending. Compare `host::env_monotonic_ms()` values only within the same host
+process. Never persist a deadline or compare it to a remote clock.
+
+Return `ViewEffect::RefreshAt(deadline)` from `interact`. The host reads the page immediately
+and signals one more read when due. The desktop keeps one deadline per page, up to 60 seconds
+ahead. A new deadline replaces the old one. Ordinary state updates preserve it.
+Show a reply that arrived on time. If it never arrives, ask the user to check the peer.
+A timeout cannot establish whether the remote operation ran. Never replay it from `read`.
+
+```rust
+use synra_plugin_sdk::{host, views::ViewEffect};
+
+fn wait_for_reply(deadline: &mut u64) -> ViewEffect {
+    *deadline = host::env_monotonic_ms().saturating_add(5_000);
+    ViewEffect::RefreshAt(*deadline)
+}
+```
+
 ## Ask for permission
 
 Use `host::env_can("device:list")` before reading devices. Show separate states for denied
