@@ -12,7 +12,7 @@ title: 第一个插件
 
 ```sh
 rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
-cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev 3f174b0a1636c937038a114d10c9760b34f049af --locked
+cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev d5b620937b511ee54af12a5117c8e1c3cd8e328a --locked
 ```
 
 ## 创建项目

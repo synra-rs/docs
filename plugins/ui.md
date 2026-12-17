@@ -43,7 +43,26 @@ fn counter(count: u32) -> ViewTree {
 ```
 
 Each node has one stable ID. List children in display order. The host supports columns,
-paragraphs, status labels, buttons, single-line fields and a file picker. It validates the tree before rendering.
+button grids, paragraphs, status labels, buttons, single-line fields and a file picker. It validates the tree before rendering.
+
+## Arrange buttons in a grid
+
+Use 2 to 5 columns. Only buttons can be grid children. Declare `send` in the manifest bindings
+and attach node 10 to the parent column. List each button once, in row order. Keep its ID
+when reordering. An incomplete final row uses the same cell width.
+
+```rust
+use synra_plugin_sdk::views::ViewNode;
+
+fn controls() -> Vec<ViewNode> {
+    vec![
+        ViewNode::grid(10, 2, [11, 12, 13]),
+        ViewNode::button(11, "Copy", "send", true),
+        ViewNode::button(12, "Cut", "send", true),
+        ViewNode::button(13, "Paste", "send", true),
+    ]
+}
+```
 
 ## Handle an interaction
 
@@ -77,8 +96,11 @@ deadline before sending. Compare `host::env_monotonic_ms()` values only within t
 process. Never persist a deadline or compare it to a remote clock.
 
 Return `ViewEffect::RefreshAt(deadline)` from `interact`. The host reads the page immediately
-and signals one more read when due. The desktop keeps one deadline per page, up to 60 seconds
-ahead. A new deadline replaces the old one. Ordinary state updates preserve it.
+and signals one more read when due. For concurrent requests, return
+`ViewEffect::RefreshSchedule(vec![first, second])` with **all** outstanding deadlines.
+Both effects replace the page schedule. Pass an empty vector to clear it.
+Desktop accepts at most 16 entries, each up to 60 seconds ahead. It coalesces equal deadlines
+and keeps one timer. Ordinary updates preserve the schedule.
 Show a reply that arrived on time. If it never arrives, ask the user to check the peer.
 A timeout cannot establish whether the remote operation ran. Never replay it from `read`.
 
@@ -90,6 +112,10 @@ fn wait_for_reply(deadline: &mut u64) -> ViewEffect {
     ViewEffect::RefreshAt(*deadline)
 }
 ```
+
+For a plugin with two roles, select the role from `host::env_host_kind()`. Map built-in
+actions using the receiving host's `platform` from the activation JSON. Reject unknown
+platforms and check both availability and grants before execution.
 
 ## Ask for permission
 

@@ -40,7 +40,25 @@ fn counter(count: u32) -> ViewTree {
 }
 ```
 
-每个节点拥有稳定且唯一的编号，子节点按显示顺序排列。宿主提供列、段落、状态标签、按钮、单行输入框和文件选择控件，渲染前会校验整棵树。
+每个节点拥有稳定且唯一的编号，子节点按显示顺序排列。宿主提供列、按钮网格、段落、状态标签、按钮、单行输入框和文件选择控件，渲染前会校验整棵树。
+
+## 排列按钮网格
+
+网格支持 2 到 5 列，子节点只允许按钮。在清单里声明 `send` 绑定，把节点 10 加到父列。
+按钮按行排列，每个按钮只引用一次。调整顺序时保留按钮编号。末行不足一行时保持相同的单元格宽度。
+
+```rust
+use synra_plugin_sdk::views::ViewNode;
+
+fn controls() -> Vec<ViewNode> {
+    vec![
+        ViewNode::grid(10, 2, [11, 12, 13]),
+        ViewNode::button(11, "Copy", "send", true),
+        ViewNode::button(12, "Cut", "send", true),
+        ViewNode::button(13, "Paste", "send", true),
+    ]
+}
+```
 
 ## 处理交互
 
@@ -70,7 +88,9 @@ fn counter(count: u32) -> ViewTree {
 `host::env_monotonic_ms()` 返回当前宿主进程经过的毫秒数。期限只在本进程内比较，不能写入持久存储或发送给另一台设备作比较。
 
 在 `interact` 中返回 `ViewEffect::RefreshAt(deadline)`。宿主立即读一次页面，并在期限到达时再提醒一次。
-桌面端每页只保留一个期限，最长 60 秒。新期限会替换旧值。一般状态通知不会取消提醒。
+有多个并发请求时，返回 `ViewEffect::RefreshSchedule(vec![first, second])`，列出**所有仍需提醒的期限**。
+这两种调用都会替换整页的计划，传入空向量可清除计划。
+桌面端每次最多接受 16 项，每项最多提前 60 秒安排。宿主合并相同的期限，每页只用一个计时器。普通状态更新保留计划。
 已有回执时直接显示结果。超过期限仍无回执时提示用户检查对端，避免自动重复执行。
 
 ```rust
@@ -81,6 +101,9 @@ fn wait_for_reply(deadline: &mut u64) -> ViewEffect {
     ViewEffect::RefreshAt(*deadline)
 }
 ```
+
+双端插件通过 `host::env_host_kind()` 选择角色。执行内置操作时，使用接收端激活参数中的 `platform` 做平台映射。
+遇到未知平台应拒绝执行。执行前还需检查平台是否支持该能力，以及插件是否已获授权。
 
 ## 使用权限
 
