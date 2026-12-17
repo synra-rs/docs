@@ -7,7 +7,7 @@ title: The Manifest
 The host reads `manifest.json` before executing a plugin. It declares identity, runtime artifacts
 and requested capabilities.
 
-## Minimal hybrid example
+## Native page example
 
 ```json
 {
@@ -15,27 +15,25 @@ and requested capabilities.
   "id": "@your-scope/hello-synra",
   "version": "0.1.0",
   "title": "Hello Synra",
-  "description": "A hybrid plugin for Synra.",
   "publisher": { "id": "your-publisher-id" },
-  "sdk": { "min": "0.1.0" },
+  "sdk": { "min": "0.2.0" },
   "wit": "synra:plugin@1.0.0",
   "runtime": {
-    "headless": { "artifact": "plugin.wasm", "stateful": false },
-    "ui": { "artifact": "ui.zip", "entry": "index.html" }
+    "headless": { "artifact": "plugin.wasm", "stateful": true },
+    "view": { "entry": "overview", "bindings": ["increment"] }
   },
-  "capabilities": []
+  "capabilities": [{ "cap": "device:list", "optional": true }]
 }
 ```
 
-This example requests no capabilities. It still needs explicit user approval before running.
+The counter works with or without device access. The user must still approve execution.
 
 ## Runtime artifacts
 
-`runtime.headless` is required and names the component. `runtime.ui` adds a page bundle.
-Set `stateful` for logic that needs an instance to retain state between calls.
-A UI bundle supplements the component; UI-only plugins are not supported.
-
-Artifact paths resolve from the built package root. The UI `entry` resolves inside the ZIP.
+Resolve `headless.artifact` from the package root. The template retains a single instance
+across page calls using `stateful: true`. The same Wasm component implements `view.entry`
+and handles its declared bindings. Omit `view` for a background component.
+The desktop app rejects Web page bundles.
 
 ## Capabilities
 

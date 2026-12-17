@@ -4,70 +4,61 @@ title: 编写界面
 
 # 编写界面
 
-混合插件页面是独立文档，通过注入客户端访问宿主，并调用自己组件中的业务逻辑。
+Wasm 组件返回一棵控件树，桌面应用将其映射为原生控件。插件只需依赖 Rust SDK。
 
-## 客户端类型
+## 声明页面
 
-将 `@synra/client` 安装为开发依赖，并启用全局声明：
+使用 `native` 模板。在清单的 `runtime` 字段声明页面入口和页面能发出的本地交互名称。
 
 ```json
 {
-  "compilerOptions": {
-    "types": ["@synra/client"]
-  }
+  "headless": { "artifact": "plugin.wasm", "stateful": true },
+  "view": { "entry": "overview", "bindings": ["increment"] }
 }
 ```
 
-这个包提供类型，不提供连接运行时。宿主在页面脚本运行前注入 `window.synra`。
-独立浏览器需要单独的测试环境。
+入口和绑定名长度为 1 到 64 个字符，可使用 ASCII 字母、数字、点、下划线和连字符。
+最多声明 64 个不同的绑定。本地绑定不会自动成为可远程调用的动作。
 
-## 客户端接口
+## 渲染计数器
 
-| 命名空间 | 用途 |
+实现 `synra_plugin_sdk::views::Guest`，通过 `synra_plugin_sdk::export!(Plugin, views)` 导出。
+以下小例子展示树结构，请让节点编号与实际交互处理函数保持一致。
+
+```rust
+use synra_plugin_sdk::views::{ViewNode, ViewTree};
+
+fn counter(count: u32) -> ViewTree {
+    ViewTree {
+        root: 1,
+        nodes: vec![
+            ViewNode::column(1, vec![2, 3]),
+            ViewNode::status(2, format!("Count · {count}")),
+            ViewNode::button(3, "Increment", "increment", true),
+        ],
+    }
+}
+```
+
+每个节点拥有稳定且唯一的编号，子节点按显示顺序排列。宿主提供列、段落、状态标签、按钮和文件选择控件，渲染前会校验整棵树。
+
+## 处理交互
+
+| 回调 | 职责 |
 | --- | --- |
-| `env` | 宿主版本、类型、语言、主题、授权与功能支持 |
-| `log` | 诊断消息 |
-| `event` | JavaScript 事件发出与订阅 |
-| `device` | 设备列表、变化及声明的设备操作 |
-| `storage` | 按插件隔离的本地存储 |
-| `network` | 宿主代理的 HTTP |
-| `transfer` | 传输调用与状态 |
-| `platform` / `clipboard` | 已支持的系统效果 |
-| `self` | 调用本插件声明的动作 |
+| `open` | 检查入口，保存页面 ID、语言和主题 |
+| `read` | 返回新的页面快照，避免产生外部效果 |
+| `interact` | 修改状态前检查页面、节点、绑定名和请求编号 |
+| `close` | 释放页面资源，拒绝迟到的事件 |
 
-远程 `device.send` / `broadcast` 及宿主选择器虽然存在于类型中，
-当前注入实现仍明确返回不支持。使用 `device.list` 实现自己的选择界面；
-不要从方法存在推断远程执行已实现。
+递增后返回 `ViewEffect::Refresh`。记录最后接受的请求编号，避免重复计数。重新打开页面会获得新会话。
 
-多数操作返回 Promise。环境检查及 `ready()`、`requestId()` 等辅助方法同步返回，
-以实际类型签名为准。
+## 使用权限
 
-## 区分三种判断
+读取设备前先调用 `host::env_can("device:list")`。分别展示未授权、列表为空和读取失败三种状态。宿主在实际调用时再次检查授权。
 
-| 查询 | 回答 |
-| --- | --- |
-| `env.can` | 本插件是否获得授权？ |
-| `env.platformSupports` | 此平台是否提供能力？ |
-| `env.hostSupports` | 此宿主是否实现客户端功能？ |
-
-先检查对应条件，执行时仍处理失败。页面不能同意属于宿主的自身授权对话框。
-
-## 加载与样式
-
-在 `runtime.ui` 中声明 HTML 入口。脚本、字体、图标和样式随包携带，资源使用相对路径。
-宿主 CSP 限制浏览器网络访问；浏览器 `fetch` API 仍存在，但不能绕过已声明 HTTP 权限。
-
-使用 `synra.network.fetch` 发起宿主代理请求，处理其类型化响应。
-语言和主题由页面应用到自己的文档，宿主样式不会泄漏进去。
-可选的 `@synra/theme` 适配器提供共享 token，无需将业务界面移入主程序。
-
-## 导航与生命周期
-
-宿主在桌面打开独立窗口，在 Android 打开 `PluginActivity`。
-Android 的返回栏和系统返回位于插件文档之外。
-
-离开、隐藏或替换页面时，停止订阅和插件拥有的任务，忽略旧目标或旧请求的迟到响应。
-除了成功，也要提供等待、拒绝、错误与重试状态；破坏性决定由真正的所有者处理。
+选择文件时使用 `ViewNode::select_file`。同步插件时，先查询指定配对设备上的插件状态。
+收到明确缺包回复且用户再次点击后，返回 `ViewEffect::request_sync(ticket)`。Synra 展示目标并请用户确认。
 
 ## 下一步
 

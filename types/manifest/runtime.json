@@ -1,0 +1,106 @@
+{
+  "runtime": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "headless"
+    ],
+    "description": "One Wasm component provides background behavior and can export a native page. The native host rejects web bundles.",
+    "properties": {
+      "headless": {
+        "$ref": "#/$defs/headlessRuntime"
+      },
+      "ui": {
+        "$ref": "#/$defs/uiRuntime"
+      },
+      "view": {
+        "$ref": "#/$defs/nativeView"
+      }
+    },
+    "not": {
+      "required": [
+        "view",
+        "ui"
+      ]
+    }
+  },
+  "capabilities": {
+    "type": "array",
+    "description": "Each requested permission has a cap field. Authorizing execution and granting individual permissions are separate decisions.",
+    "items": {
+      "$ref": "#/$defs/capability"
+    }
+  },
+  "pages": {
+    "type": "array",
+    "description": "Routes belonging to a web bundle. A native view cannot declare routes.",
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "title",
+        "path"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Page identifier, unique within the plugin."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Page title shown in navigation and the window title."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "Route for the page, relative to the plugin's namespace."
+        },
+        "icon": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Icon name from the built-in set."
+        }
+      }
+    }
+  },
+  "resources": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "Resource limits the plugin would like. These are a request, not a guarantee: the host may tighten them according to how much the user trusts the plugin, and will never loosen them beyond its own ceiling.",
+    "properties": {
+      "preferredMemoryMb": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 512,
+        "description": "Preferred linear-memory ceiling for the Wasm instance."
+      },
+      "preferredTimeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 60000,
+        "description": "Preferred per-call time limit."
+      }
+    }
+  },
+  "locales": {
+    "type": "object",
+    "description": "Translated titles and descriptions. Keys are BCP 47 language tags. The host picks by the user's locale and falls back to the top-level `title` and `description`.",
+    "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 512
+        }
+      }
+    }
+  }
+}

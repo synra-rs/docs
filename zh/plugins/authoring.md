@@ -16,7 +16,7 @@ title: 编写逻辑
 | `on_tick` | 在宿主预算内执行定时工作 |
 | `on_event` | 接收路由事件 |
 | `can_handle` / `execute` | 匹配并执行分享输入 |
-| `invoke` | 执行声明动作，包括页面对自身的调用 |
+| `invoke` | 执行声明动作 |
 
 即使部分处理器返回中性结果，也需要完整组件 world。
 不要生成第二份绑定 world 或手写原始导出。
@@ -26,24 +26,12 @@ title: 编写逻辑
 ```sh
 synra-plugin build
 synra-plugin verify --dir dist
-synra-plugin pack --dir dist --out plugin.tgz
+synra-plugin pack --dir dist --out plugin.synra
 ```
 
 CLI 使用 `wasm32-unknown-unknown`，随后编码并校验组件。
-构建先在 staging 中准备完整包，再替换 `dist/`；失败重建保留上一份包。
-
-框架 UI 的配置：
-
-```toml
-[package.metadata.synra.ui]
-source = "ui/dist"
-directory = "ui"
-command = ["pnpm", "run", "build"]
-```
-
-路径相对于项目。命令是 argv，不是 shell 脚本；需要时使用平台对应入口，
-例如 Windows 的 `pnpm.cmd`。构建前安装 UI 依赖，
-并将 UI 输出与 CLI staging、输出目录分开。
+构建先在临时目录中准备完整包，再替换 `dist/`。重建失败时保留上一份包。
+原生页面随组件一起编译。需要签名时，请在[打包前签名](/zh/plugins/publishing)。
 
 ## 调用宿主
 
@@ -60,7 +48,7 @@ command = ["pnpm", "run", "build"]
 
 宿主补入发送方身份、请求和 trace 上下文，检查声明的负载，并复核安装和授权。
 emit 成功表示入队，不表示远端业务已执行。
-UI JavaScript 订阅和 headless 事件处理属于不同路径。
+宿主将本地页面交互交给 `views::Guest::interact` 处理。
 
 ## 存储与迁移
 

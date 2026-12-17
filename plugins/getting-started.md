@@ -4,70 +4,56 @@ title: Your First Plugin
 
 # Your First Plugin
 
-Every Synra plugin includes a Rust/Wasm component. Choose a hybrid template when it also needs a page.
+Build a Rust component, install it in the native desktop app and try it with and without device access.
 
 ## Prepare the toolchain
 
-Use the development toolchain required by the selected core revision, then install the module target
-and the author CLI. This example pins a reviewed SDK/CLI pair:
+Install the developer CLI and its Wasm target with Rustup.
 
 ```sh
-rustup target add wasm32-unknown-unknown
-cargo install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev ffec0a2dd3833346bccc6f75bb49447c4e2cc9eb --locked
+rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev bc5c46b87a19c4d15e763906828cc159efff4100 --locked
 ```
-
-The Rust SDK is used from source. Do not depend on an assumed crates.io release.
 
 ## Create a project
 
 ```sh
-synra-plugin new @your-scope/hello-synra --template hybrid --dir hello-synra --title "Hello Synra"
+synra-plugin new @your-scope/hello-synra --template native --dir hello-synra --title "Hello Synra"
 cd hello-synra
 ```
 
-| Template | Contains |
+| Template | What you get |
 | --- | --- |
-| `headless` | Rust component and manifest |
-| `hybrid` | The same component plus a UI bundle |
+| `headless` (default) | A background component with no permissions |
+| `native` | A stateful component with a host-rendered page and optional device access |
 
-There is no UI-only template. Plugin ids use `@scope/name`; reserved scopes are refused.
-
-## Pin the SDK
-
-The scaffold writes a version dependency. Before building this development example, replace it
-with the same Git revision as the CLI:
-
-```toml
-[dependencies]
-synra-plugin-sdk = { git = "https://github.com/synra-rs/synra-core.git", rev = "ffec0a2dd3833346bccc6f75bb49447c4e2cc9eb" }
-```
-
-Commit Cargo.lock and use a matching host. The SDK's generated guest bindings supply the complete
-WIT world; keep the generated entry-point structure while adding your logic.
+The new project includes its own workspace, toolchain selection and SDK revision.
+Choose your own publisher ID in `manifest.json` before sharing a package.
 
 ## Build and verify
 
 ```sh
+cargo test
 synra-plugin build
 synra-plugin verify --dir dist
+synra-plugin pack --dir dist --out plugin.synra
 ```
 
-Build compiles a module, encodes the component, packages optional UI assets and validates the actual
-package before replacing `dist/`. Raw Cargo output is not an installable component package.
+The CLI converts Cargo output into a component, checks its imports and stages the package in
+`dist/`. Commit `Cargo.lock` so another developer can resolve the same dependencies.
 
-::: tip Build the files you will install
-Verify the built `dist/`, not only the source manifest. A hybrid needs both `plugin.wasm` and a valid UI ZIP.
+::: tip Local installation
+Use the `.synra` extension for the desktop installer. The default `.tgz` format is for a registry.
 :::
 
 ## Install and open
 
-Install the built folder in Synra. Explicitly approve the plugin, grant the capabilities it needs,
-and enable it. An empty capability list still requires approval.
-Open a hybrid plugin from its management entry.
+In Synra, open **Plugins**, select `plugin.synra` and review the package. This example is
+unsigned. Install it only if you built it yourself.
 
-Use the independent [Starter](https://github.com/synra-rs/synra-plugin-starter) and
-[Touchpad](https://github.com/synra-rs/synra-plugin-touchpad) repositories as concrete examples;
-each pins its own reviewed dependencies.
+Approve execution with `device:list` unchecked, then enable and open the plugin.
+Increment the counter and refresh. The count should stay the same, with no device names visible.
+Disable the plugin, grant `device:list` and enable it again to see your paired devices.
 
 ## Next
 

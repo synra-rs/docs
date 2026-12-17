@@ -4,74 +4,67 @@ title: Building a UI
 
 # Building a UI
 
-A hybrid plugin's page is its own document. It reaches the host through the injected client
-and invokes business logic in its own component.
+Return a tree of controls from the Wasm component. The desktop app maps the tree to its own
+native widgets. Your plugin needs only the Rust SDK.
 
-## Client types
+## Declare the page
 
-Install `@synra/client` as a development dependency and enable the global declarations:
+Use the `native` template. The `runtime` block in its manifest declares an entry and the names
+of the local interactions the page can emit.
 
 ```json
 {
-  "compilerOptions": {
-    "types": ["@synra/client"]
-  }
+  "headless": { "artifact": "plugin.wasm", "stateful": true },
+  "view": { "entry": "overview", "bindings": ["increment"] }
 }
 ```
 
-The package contains types, not a connection runtime. The host injects `window.synra` before page
-scripts run. A standalone browser needs a separate test environment.
+Entry and binding names accept 1–64 ASCII letters, digits, dots, underscores or hyphens.
+Declare at most 64 distinct bindings. A binding does not expose a remotely callable action.
 
-## Client surface
+## Render a counter
 
-| Namespace | Purpose |
+Implement `synra_plugin_sdk::views::Guest` and export with `synra_plugin_sdk::export!(Plugin, views)`.
+This small tree illustrates the structure. Keep IDs consistent with your interaction handler.
+
+```rust
+use synra_plugin_sdk::views::{ViewNode, ViewTree};
+
+fn counter(count: u32) -> ViewTree {
+    ViewTree {
+        root: 1,
+        nodes: vec![
+            ViewNode::column(1, vec![2, 3]),
+            ViewNode::status(2, format!("Count · {count}")),
+            ViewNode::button(3, "Increment", "increment", true),
+        ],
+    }
+}
+```
+
+Each node has one stable ID. List children in display order. The host supports columns,
+paragraphs, status labels, buttons and a file picker. It validates the tree before rendering.
+
+## Handle an interaction
+
+| Callback | Responsibility |
 | --- | --- |
-| `env` | Host version, kind, locale, theme, grants and feature support |
-| `log` | Diagnostic messages |
-| `event` | JavaScript event emission and subscriptions |
-| `device` | Device list, changes and declared device operations |
-| `storage` | Namespaced local storage |
-| `network` | Host-mediated HTTP |
-| `transfer` | Transfer calls and status |
-| `platform` / `clipboard` | Supported platform effects |
-| `self` | Calls to this plugin's declared actions |
+| `open` | Check the entry and store the page ID, language and theme |
+| `read` | Return a fresh snapshot without causing external effects |
+| `interact` | Verify the page, node, binding and request before changing state |
+| `close` | Release page resources and reject late events |
 
-Remote `device.send` / `broadcast` and the host picker are present in types but explicitly unsupported
-by the current injected implementation. Build your own selection from `device.list`;
-do not infer remote execution support from a method's existence.
+Return `ViewEffect::Refresh` after incrementing. Track the last accepted request so a duplicate
+cannot increment twice. A fresh page gets a new session.
 
-Most operations return promises. Environment checks and helpers such as `ready()` and
-`requestId()` are synchronous; follow the actual type signatures.
+## Ask for permission
 
-## Check three different conditions
+Use `host::env_can("device:list")` before reading devices. Show separate states for denied
+access, an empty list and a failed call. The host checks current grants at call time.
 
-| Query | Answers |
-| --- | --- |
-| `env.can` | Does this plugin have the grant? |
-| `env.platformSupports` | Does this platform expose the capability? |
-| `env.hostSupports` | Does this host implement the client feature? |
-
-Check the relevant condition and still handle failure at execution.
-A page cannot approve its own host-level consent dialog.
-
-## Load and style the page
-
-Declare the HTML entry under `runtime.ui`. Bundle scripts, fonts, icons and styles, using relative
-asset paths. The host's Content Security Policy restricts browser network access; browser `fetch`
-still exists as an API, but it is not a bypass for declared HTTP access.
-
-Use `synra.network.fetch` for host-mediated requests and handle its typed response.
-Apply locale and theme to your own document; host styles do not leak into it.
-The optional `@synra/theme` adapters provide shared tokens without moving business UI into the host.
-
-## Navigation and lifecycle
-
-The host opens an independent desktop window or Android `PluginActivity`.
-Android provides its own return bar and system Back outside your document.
-
-Stop subscriptions and plugin-owned work when leaving, hiding or replacing the page.
-Ignore late responses from an earlier target or request. Provide waiting, refusal, error and retry
-states as well as success, and keep destructive decisions with their actual owner.
+For file selection use `ViewNode::select_file`. For plugin sync, request a status check on one
+paired device. After an explicit missing response and a second click, return
+`ViewEffect::request_sync(ticket)`. Synra displays the target and asks the user to confirm.
 
 ## Next
 

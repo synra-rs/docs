@@ -27,12 +27,14 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, join, relative } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { checkManifest } from './manifest-schema'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const schemaRoot = join(root, 'public', 'schema')
 const frozenRoot = join(root, 'types', 'frozen')
 
 const update = process.argv.includes('--update')
+checkManifest(schemaRoot, update)
 
 /** Keys whose values are prose and may be revised without breaking the contract. */
 const PROSE_KEYS = new Set(['description', 'title', 'examples', '$comment', 'markdownDescription'])

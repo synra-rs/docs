@@ -32,6 +32,10 @@ Public pages describe current behavior; design proposals and historical test cou
 ## Schemas
 
 Public schemas live under `public/schema/`, with reviewed structural digests under `types/frozen/`.
+Edit manifest definitions under `types/manifest/`. The update command below assembles a
+self-contained `public/schema/manifest/v1.json` and updates the digest. Review both files.
+The normal check compares the generated result and runs positive and negative fixtures.
+
 The current schemas are development contracts. A structural change requires review and an explicit
 `pnpm exec esno scripts/check-schema.ts --update`, followed by the normal schema check.
 Editorial changes alone should not update the digests.

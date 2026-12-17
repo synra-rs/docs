@@ -30,32 +30,34 @@ synra-plugin sign --dir dist --key path/to/private-key
 synra-plugin sign --dir dist --verify path/to/public-key.txt
 ```
 
-The signature binds the manifest digest and named artifact digests, including the UI ZIP.
+The signature binds the manifest digest and the digest of the Wasm component.
 Changing an artifact or rebuilding requires a new signature.
 It does not make an unreviewed publisher trustworthy or grant any capability.
 
 ## Package and inspect
 
 ```sh
-synra-plugin pack --dir dist --out plugin.tgz
+synra-plugin pack --dir dist --out plugin.synra
 ```
 
-A registry archive and a locally installed folder are distribution forms of the same package.
-Keep the manifest, component, UI and signature together; do not send a raw Cargo module as a plugin.
+Open `plugin.synra` in the desktop plugin manager. Check the publisher fingerprint and
+permissions before approving. For registry distribution, run `synra-plugin pack --dir dist --out plugin.tgz`.
+The two formats contain the same signed files but use different archive formats.
 
 ## Static distribution
 
-Use `pack --index` to create a static registry index.
-`publish --index` checks local files, while `upload` uses an author-provided upload command.
-Inspect the exact arguments with the pinned tool:
+For `@your-scope/hello-synra` keep each version in its own archive.
+The following commands create the index and check it locally without uploading anything.
 
 ```sh
-synra-plugin pack --help
-synra-plugin publish --help
-synra-plugin upload --help
+synra-plugin pack --dir dist --out bucket/@your-scope/hello-synra-0.1.0.tgz --index
+synra-plugin publish --index bucket/@your-scope/hello-synra.json
 ```
 
-Uploading or publishing is an explicit delivery step, separate from a local build.
+With `--out` the index sits beside the archive. Serve both under `@your-scope/`.
+For absolute links, give `--index` the bucket URL before the scope and pass the same URL
+to `publish --base`. To inspect destinations without transferring files, use `upload --dry-run`
+with your command template.
 
 ## Updates and user decisions
 

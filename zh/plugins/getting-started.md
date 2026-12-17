@@ -4,68 +4,52 @@ title: 第一个插件
 
 # 第一个插件
 
-每个 Synra 插件都包含 Rust/Wasm 组件。需要页面时，选择 hybrid 模板。
+用 Rust 构建组件，在原生桌面应用中安装，分别体验拒绝和授予设备权限后的行为。
 
 ## 准备工具链
 
-使用所选 core 提交要求的开发工具链，再安装模块目标和作者 CLI。
-下面固定一组已审查的 SDK/CLI 版本：
+使用 Rustup 安装开发工具和 Wasm 编译目标。
 
 ```sh
-rustup target add wasm32-unknown-unknown
-cargo install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev ffec0a2dd3833346bccc6f75bb49447c4e2cc9eb --locked
+rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev bc5c46b87a19c4d15e763906828cc159efff4100 --locked
 ```
-
-Rust SDK 当前从源码使用，不要依赖假定存在的 crates.io 发布版本。
 
 ## 创建项目
 
 ```sh
-synra-plugin new @your-scope/hello-synra --template hybrid --dir hello-synra --title "Hello Synra"
+synra-plugin new @your-scope/hello-synra --template native --dir hello-synra --title "Hello Synra"
 cd hello-synra
 ```
 
-| 模板 | 内容 |
+| 模板 | 生成内容 |
 | --- | --- |
-| `headless` | Rust 组件与清单 |
-| `hybrid` | 相同组件，以及 UI 包 |
+| `headless`（默认） | 不申请权限的后台组件 |
+| `native` | 有状态的组件、宿主渲染的页面和可选设备权限 |
 
-不支持纯 UI 模板。插件标识使用 `@scope/name`，保留 scope 会被拒绝。
-
-## 固定 SDK
-
-脚手架会写入版本依赖。构建这个开发示例前，将它替换为与 CLI 相同的 Git 提交：
-
-```toml
-[dependencies]
-synra-plugin-sdk = { git = "https://github.com/synra-rs/synra-core.git", rev = "ffec0a2dd3833346bccc6f75bb49447c4e2cc9eb" }
-```
-
-提交 Cargo.lock，并使用匹配宿主。SDK 生成的 guest 绑定提供完整 WIT world；
-添加逻辑时保留生成的入口结构。
+生成的项目拥有独立工作区，已指定工具链与 SDK 修订。对外分享前，请在 `manifest.json` 中填写自己的发布者 ID。
 
 ## 构建与校验
 
 ```sh
+cargo test
 synra-plugin build
 synra-plugin verify --dir dist
+synra-plugin pack --dir dist --out plugin.synra
 ```
 
-构建会编译模块、编码组件、打包可选 UI，并在替换 `dist/` 前校验实际包。
-直接运行 Cargo 得到的文件不是可安装的完整组件包。
+CLI 将 Cargo 输出转换成组件，检查导入，最后写入 `dist/`。建议提交 `Cargo.lock`，便于其他开发者复现依赖版本。
 
-::: tip 检查真正用于安装的文件
-校验构建后的 `dist/`，不要只看源码清单。混合插件需要 `plugin.wasm` 和有效 UI ZIP。
+::: tip 本地安装
+桌面应用使用 `.synra` 安装包。默认的 `.tgz` 格式用于注册表。
 :::
 
 ## 安装并打开
 
-在 Synra 中安装构建后的文件夹，明确确认插件、授予所需能力并启用。
-空能力列表也需要批准。混合插件从管理入口打开。
+在 Synra 的**插件**页选择 `plugin.synra` 并审核。示例没有签名，请只安装自己构建的包。
 
-独立的 [Starter](https://github.com/synra-rs/synra-plugin-starter) 和
-[Touchpad](https://github.com/synra-rs/synra-plugin-touchpad) 仓库提供具体示例，
-各自固定经过审查的依赖版本。
+先不勾选 `device:list`，允许运行、启用并打开插件。点击增加一次，再刷新页面。计数应保持不变，页面不显示设备名。
+停用插件后授予 `device:list`，重新启用并打开页面，就能看到配对设备。
 
 ## 下一步
 

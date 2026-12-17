@@ -4,21 +4,23 @@ title: Project Structure
 
 # Project Structure
 
-Keep source, built package and runtime data separate.
-
 ## Source layout
 
 ```text
 hello-synra/
-├─ manifest.json
 ├─ Cargo.toml
 ├─ Cargo.lock
-├─ src/lib.rs
-└─ ui/index.html
+├─ rust-toolchain.toml
+├─ manifest.json
+└─ src/
+   ├─ lib.rs
+   └─ view.rs
 ```
 
-A headless project omits `ui/`. A framework-based page can add package-manager configuration
-and its own build output.
+The `native` template generates a standalone Rust workspace. Cargo creates the lockfile on
+first build. The toolchain file selects the compiler and Wasm target.
+`src/lib.rs` implements the plugin entry points and exports the component. `src/view.rs`
+owns the page state and interactions. The `headless` template omits that module.
 
 ## Package layout
 
@@ -26,28 +28,17 @@ and its own build output.
 dist/
 ├─ manifest.json
 ├─ plugin.wasm
-└─ ui.zip
+└─ signature.json
 ```
 
-The manifest snapshot points to package-relative artifacts. The UI entry is a file inside the ZIP.
-Do not package Cargo's `target/` or the installed dependency directory.
-
-## Build configuration
-
-| Location | Controls |
-| --- | --- |
-| Source manifest | Identity, SDK requirement, runtime files and requested capabilities |
-| Cargo.toml | Rust crate, SDK revision and optional UI build command |
-| Cargo.lock | Reviewed dependency resolution |
-| UI project | Page logic, bundled assets and relative asset paths |
-
-A plugin uses `cdylib`; the CLI handles component encoding. Configure a framework UI through
-`package.metadata.synra.ui`, as described in [Writing the Logic](/plugins/authoring#building-a-complete-package).
+The CLI turns the compiled `cdylib` into `plugin.wasm`. Signing adds `signature.json`.
+The build directory also contains local bookkeeping. Use `synra-plugin pack --dir dist --out plugin.synra`
+to include only the manifest, component and optional signature.
 
 ## Runtime data
 
-Plugin storage and installed artifacts have separate paths. Updating code does not require
-overwriting saved data. Do not put secrets or a signing key into the UI bundle.
+Keep saved data in host-managed plugin storage and signing keys outside the project.
+Installing an update replaces the package while preserving plugin data.
 
 ## Next
 

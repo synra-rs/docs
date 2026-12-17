@@ -1,0 +1,178 @@
+{
+  "shareHandlers": {
+    "type": "array",
+    "description": "The kinds of shared content this plugin may be asked to handle. The host pre-filters on these before calling the plugin, so a plugin that does not list a kind is never woken for it.",
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kinds"
+      ],
+      "properties": {
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "text",
+              "url",
+              "file",
+              "image"
+            ]
+          },
+          "description": "Share kinds this entry covers."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Shown to the user when choosing between several plugins that can handle the same share."
+        }
+      }
+    }
+  },
+  "actions": {
+    "type": "array",
+    "description": "Named operations the plugin exposes. Other plugins and the plugin's own UI call these by name. The host rejects an invocation whose arguments do not match `args`.",
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/localName"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "What the action does, shown in the UI and to other plugins."
+        },
+        "args": {
+          "type": "object",
+          "description": "JSON Schema for the arguments. Must be an object schema.",
+          "additionalProperties": true
+        },
+        "returns": {
+          "type": "object",
+          "description": "JSON Schema for the return value.",
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "events": {
+    "type": "array",
+    "description": "Events this plugin emits. Each name must live under this plugin's own `_plugin.<full-plugin-id>.` namespace. Declaring them here is what lets the host check, at install time, that a paired device's copy of the plugin can still understand them.",
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^_plugin\\.@[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*\\.[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$",
+          "maxLength": 240,
+          "description": "Fully qualified event name, starting with `_plugin.<full-plugin-id>.`; the host checks that the owner equals this manifest's id."
+        },
+        "payload": {
+          "type": "object",
+          "description": "JSON Schema for the event payload. Must be an object schema with `additionalProperties: false`, and every `maxLength` or `maximum` must be bounded.",
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "handles": {
+    "type": "array",
+    "description": "Events this plugin wants to receive. An event that is not listed here is never delivered. Entries may name a built-in event or this plugin's own namespace; the host validates supported patterns.",
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event"
+      ],
+      "properties": {
+        "event": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "An event name or a pattern with a trailing run of whole `*` segments, each matching one segment; for example `_plugin.@synra-plugin/chat.*`."
+        },
+        "match": {
+          "type": "object",
+          "description": "Extra conditions a payload must satisfy before the event is delivered. Keys are dotted paths into the payload.",
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "compose": {
+    "type": "array",
+    "description": "Other plugins this one builds on. The host activates dependencies first and refuses to activate this plugin if one is missing, unless the dependency is marked optional.",
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Plugin id of the dependency."
+        },
+        "version": {
+          "type": "string",
+          "description": "Semver range the dependency must satisfy, for example `^1.0.0`."
+        },
+        "optional": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, a missing dependency degrades the plugin instead of blocking activation."
+        }
+      }
+    }
+  },
+  "network": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "Outbound hosts the plugin uses. This mirrors the `network:*` capabilities and exists so the interface can show a readable list at install time rather than a set of capability strings.",
+    "properties": {
+      "outbound": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "host"
+          ],
+          "properties": {
+            "host": {
+              "type": "string",
+              "description": "Hostname or `*.` wildcard pattern."
+            },
+            "methods": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "HEAD"
+                ]
+              },
+              "description": "Allowed HTTP methods. Omit to allow all."
+            }
+          }
+        }
+      }
+    },
+    "required": [
+      "outbound"
+    ]
+  }
+}

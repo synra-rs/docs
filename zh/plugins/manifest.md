@@ -6,7 +6,7 @@ title: Manifest
 
 宿主在执行插件前读取 `manifest.json`，其中声明标识、运行文件和请求能力。
 
-## 最小混合插件示例
+## 原生页面示例
 
 ```json
 {
@@ -14,27 +14,24 @@ title: Manifest
   "id": "@your-scope/hello-synra",
   "version": "0.1.0",
   "title": "Hello Synra",
-  "description": "A hybrid plugin for Synra.",
   "publisher": { "id": "your-publisher-id" },
-  "sdk": { "min": "0.1.0" },
+  "sdk": { "min": "0.2.0" },
   "wit": "synra:plugin@1.0.0",
   "runtime": {
-    "headless": { "artifact": "plugin.wasm", "stateful": false },
-    "ui": { "artifact": "ui.zip", "entry": "index.html" }
+    "headless": { "artifact": "plugin.wasm", "stateful": true },
+    "view": { "entry": "overview", "bindings": ["increment"] }
   },
-  "capabilities": []
+  "capabilities": [{ "cap": "device:list", "optional": true }]
 }
 ```
 
-示例不请求能力，但运行前仍需要用户明确批准。
+用户需要明确允许运行。即使拒绝设备读取，计数按钮仍然可用。
 
 ## 运行文件
 
-`runtime.headless` 必填，指向组件；`runtime.ui` 添加页面包。
-逻辑需要在多次调用间保留实例状态时，设置 `stateful`。
-UI 包补充组件，不支持纯 UI 插件。
-
-文件路径相对于构建包根目录，UI 的 `entry` 相对于 ZIP 内部。
+`headless.artifact` 相对于包根目录解析。模板使用 `stateful: true` 在多次页面调用之间保留实例。
+同一个 Wasm 组件实现 `view.entry` 并处理声明的交互绑定。后台插件可以省略 `view`。
+原生桌面端拒绝包含 Web 页面的插件包。
 
 ## 能力
 

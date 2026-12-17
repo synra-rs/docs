@@ -30,32 +30,33 @@ synra-plugin sign --dir dist --key path/to/private-key
 synra-plugin sign --dir dist --verify path/to/public-key.txt
 ```
 
-签名绑定清单摘要及具名文件摘要，包括 UI ZIP。
+签名绑定清单摘要及Wasm 组件摘要。
 修改文件或重新构建后，需要重新签名。
 签名不会让未经核实的发布者自动可信，也不会授予能力。
 
 ## 打包与检查
 
 ```sh
-synra-plugin pack --dir dist --out plugin.tgz
+synra-plugin pack --dir dist --out plugin.synra
 ```
 
-注册表归档与本地安装目录是同一插件包的分发形式。
-将清单、组件、UI 和签名一起交付，不要把原始 Cargo 模块当成插件包。
+在桌面插件管理中打开 `plugin.synra`，核对发布者指纹与权限后再批准。
+供注册表分发时运行 `synra-plugin pack --dir dist --out plugin.tgz`。
+两种归档包含相同的签名文件，封装格式不同。
 
 ## 静态分发
 
-使用 `pack --index` 生成静态注册表索引。
-`publish --index` 检查本地文件，`upload` 使用作者提供的上传命令。
-准确参数由固定版本工具给出：
+以 `@your-scope/hello-synra` 为例，每个版本应有独立的归档文件。
+以下命令生成索引并在本地校验，全程不会上传文件。
 
 ```sh
-synra-plugin pack --help
-synra-plugin publish --help
-synra-plugin upload --help
+synra-plugin pack --dir dist --out bucket/@your-scope/hello-synra-0.1.0.tgz --index
+synra-plugin publish --index bucket/@your-scope/hello-synra.json
 ```
 
-上传或发布是明确的交付步骤，与本地构建分开。
+指定 `--out` 后，索引和归档在同一目录。对外提供时将两者放在 `@your-scope/` 下。
+需要绝对地址时，为 `--index` 指定不含作用域的存储桶根地址，校验时将同一地址传给
+`publish --base`。可以用 `upload --dry-run` 配合自己的命令模板预览目标地址。
 
 ## 更新与用户决定
 
