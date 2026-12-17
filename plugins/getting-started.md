@@ -12,7 +12,7 @@ Install the developer CLI and its Wasm target with Rustup.
 
 ```sh
 rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
-cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev bc5c46b87a19c4d15e763906828cc159efff4100 --locked
+cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev 0f607e32c49602efb533e722543a567878f49c1a --locked
 ```
 
 ## Create a project

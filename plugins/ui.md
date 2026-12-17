@@ -43,7 +43,7 @@ fn counter(count: u32) -> ViewTree {
 ```
 
 Each node has one stable ID. List children in display order. The host supports columns,
-paragraphs, status labels, buttons and a file picker. It validates the tree before rendering.
+paragraphs, status labels, buttons, single-line fields and a file picker. It validates the tree before rendering.
 
 ## Handle an interaction
 
@@ -56,6 +56,19 @@ paragraphs, status labels, buttons and a file picker. It validates the tree befo
 
 Return `ViewEffect::Refresh` after incrementing. Track the last accepted request so a duplicate
 cannot increment twice. A fresh page gets a new session.
+
+## Receive submitted text
+
+Add `"sendText"` to `bindings`, include `4` in the column's children and add
+`ViewNode::edit_text(4, "Message", "sendText", 4096)` to the tree. Each page can contain up to
+eight fields. Set a limit of 1 to 4,096 UTF-8 bytes per field. The host rejects whitespace-only
+submissions, control characters and line breaks. Oversized edits are rejected in full.
+
+Check `event.input` in `interact`. Buttons use `ViewInput::Press` and files use
+`ViewInput::Attachment(token)`. Accept the message only for node 4, binding `sendText` and
+`ViewInput::Submitted(text)` together. Drafts, selections and IME composition stay in the host.
+The plugin receives text only when the user submits. Check the target and grants separately
+before sending to a device. Rebuild the Wasm component after updating the SDK.
 
 ## Ask for permission
 
