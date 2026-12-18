@@ -20,7 +20,7 @@ and requested capabilities.
   "wit": "synra:plugin@1.0.0",
   "runtime": {
     "headless": { "artifact": "plugin.wasm", "stateful": true },
-    "view": { "entry": "overview", "bindings": ["increment"] }
+    "view": { "protocol": 1, "entry": "overview", "bindings": ["increment"] }
   },
   "capabilities": [{ "cap": "device:list", "optional": true }]
 }
@@ -33,6 +33,10 @@ The counter works with or without device access. The user must still approve exe
 Resolve `headless.artifact` from the package root. The template retains a single instance
 across page calls using `stateful: true`. The same Wasm component implements `view.entry`
 and handles its declared bindings. Omit `view` for a background component.
+
+Pages require `view.protocol` set to the integer `1`. The host rejects a missing or unknown
+page version even when the WIT version matches. Declare extra controls for each host role
+under [`view.components`](./ui.md#declare-the-page). These declarations grant no permissions.
 The desktop app rejects Web page bundles.
 
 ## Capabilities

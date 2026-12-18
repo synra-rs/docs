@@ -15,12 +15,30 @@ of the local interactions the page can emit.
 ```json
 {
   "headless": { "artifact": "plugin.wasm", "stateful": true },
-  "view": { "entry": "overview", "bindings": ["increment"] }
+  "view": { "protocol": 1, "entry": "overview", "bindings": ["increment"] }
 }
 ```
 
 Entry and binding names accept 1–64 ASCII letters, digits, dots, underscores or hyphens.
 Declare at most 64 distinct bindings. A binding does not expose a remotely callable action.
+
+Protocol 1 includes columns, text, status labels and buttons. For each role, list all extra
+controls the page may return, including those that appear only after an interaction.
+For example, this page uses a grid and a text field on both hosts, a file selector on desktop
+and a gesture surface on a touch-enabled mobile host.
+
+```json
+{
+  "components": {
+    "desktop": ["grid", "editText", "selectFile"],
+    "mobile": ["grid", "editText", "gestureSurface"]
+  }
+}
+```
+
+Place `components` inside `runtime.view`. Omitted roles get only the basic controls.
+A host without a required control disables the page for its role. The host checks each tree
+and closes the page on undeclared controls. Background features retain their own permission checks.
 
 ## Render a counter
 
@@ -47,7 +65,7 @@ button grids, paragraphs, status labels, buttons, single-line fields and a file 
 
 ## Arrange buttons in a grid
 
-Use 2 to 5 columns. Only buttons can be grid children. Declare `send` in the manifest bindings
+Declare `grid` for each role using the grid. Use 2 to 5 columns. Only buttons can be grid children. Declare `send` in the manifest bindings
 and attach node 10 to the parent column. List each button once, in row order. Keep its ID
 when reordering. An incomplete final row uses the same cell width.
 
@@ -78,7 +96,7 @@ cannot increment twice. A fresh page gets a new session.
 
 ## Receive submitted text
 
-Add `"sendText"` to `bindings`, include `4` in the column's children and add
+Declare `editText` for each role using the field. Add `"sendText"` to `bindings`, include `4` in the column's children and add
 `ViewNode::edit_text(4, "Message", "sendText", 4096)` to the tree. Each page can contain up to
 eight fields. Set a limit of 1 to 4,096 UTF-8 bytes per field. The host rejects whitespace-only
 submissions, control characters and line breaks. Oversized edits are rejected in full.

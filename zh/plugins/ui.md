@@ -13,12 +13,27 @@ Wasm 组件返回一棵控件树，桌面应用将其映射为原生控件。插
 ```json
 {
   "headless": { "artifact": "plugin.wasm", "stateful": true },
-  "view": { "entry": "overview", "bindings": ["increment"] }
+  "view": { "protocol": 1, "entry": "overview", "bindings": ["increment"] }
 }
 ```
 
 入口和绑定名长度为 1 到 64 个字符，可使用 ASCII 字母、数字、点、下划线和连字符。
 最多声明 64 个不同的绑定。本地绑定不会自动成为可远程调用的动作。
+
+协议 1 默认提供列、文本、状态标签和按钮。按角色列出页面可能返回的全部扩展控件，包括交互后才出现的控件。
+下面的页面在两端都使用网格和文本输入框，在桌面端选择文件，在支持触控的移动端显示手势区。
+
+```json
+{
+  "components": {
+    "desktop": ["grid", "editText", "selectFile"],
+    "mobile": ["grid", "editText", "gestureSurface"]
+  }
+}
+```
+
+把 `components` 放在 `runtime.view` 内。省略的角色仅能使用基础控件。宿主按本机角色检查声明，缺少所需控件时禁用页面。
+每次返回的树都会重新校验，出现未声明控件时关闭页面。后台功能仍受独立授权约束。
 
 ## 渲染计数器
 
@@ -44,7 +59,7 @@ fn counter(count: u32) -> ViewTree {
 
 ## 排列按钮网格
 
-网格支持 2 到 5 列，子节点只允许按钮。在清单里声明 `send` 绑定，把节点 10 加到父列。
+在使用网格的角色下声明 `grid`。网格支持 2 到 5 列，子节点只允许按钮。在清单里声明 `send` 绑定，把节点 10 加到父列。
 按钮按行排列，每个按钮只引用一次。调整顺序时保留按钮编号。末行不足一行时保持相同的单元格宽度。
 
 ```rust
@@ -73,7 +88,7 @@ fn controls() -> Vec<ViewNode> {
 
 ## 接收用户提交的文本
 
-在 `bindings` 中加入 `"sendText"`，在列的子节点列表中加入 `4`，再添加
+在使用输入框的角色下声明 `editText`。在 `bindings` 中加入 `"sendText"`，在列的子节点列表中加入 `4`，再添加
 `ViewNode::edit_text(4, "消息", "sendText", 4096)`。每页最多 8 个输入框，每个上限为 1 到 4,096 个 UTF-8 字节。
 宿主拒绝全空白、控制字符和换行。超限时拒绝本次编辑，避免截断内容。
 

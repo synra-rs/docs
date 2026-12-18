@@ -395,13 +395,43 @@
       "maxLength": 64,
       "pattern": "^[a-zA-Z0-9_.-]+$"
     },
+    "viewComponents": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 4,
+      "items": {
+        "enum": [
+          "grid",
+          "editText",
+          "selectFile",
+          "gestureSurface"
+        ]
+      }
+    },
     "nativeView": {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "protocol",
         "entry"
       ],
       "properties": {
+        "protocol": {
+          "type": "integer",
+          "const": 1
+        },
+        "components": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "desktop": {
+              "$ref": "#/$defs/viewComponents"
+            },
+            "mobile": {
+              "$ref": "#/$defs/viewComponents"
+            }
+          }
+        },
         "entry": {
           "$ref": "#/$defs/localName"
         },

@@ -19,7 +19,7 @@ title: Manifest
   "wit": "synra:plugin@1.0.0",
   "runtime": {
     "headless": { "artifact": "plugin.wasm", "stateful": true },
-    "view": { "entry": "overview", "bindings": ["increment"] }
+    "view": { "protocol": 1, "entry": "overview", "bindings": ["increment"] }
   },
   "capabilities": [{ "cap": "device:list", "optional": true }]
 }
@@ -31,6 +31,9 @@ title: Manifest
 
 `headless.artifact` 相对于包根目录解析。模板使用 `stateful: true` 在多次页面调用之间保留实例。
 同一个 Wasm 组件实现 `view.entry` 并处理声明的交互绑定。后台插件可以省略 `view`。
+
+页面必须声明整数 `view.protocol: 1`。即使 WIT 版本匹配，缺少页面协议版本或版本未知也会导致清单校验失败。
+请在 [`view.components`](./ui.md) 中按宿主角色声明扩展控件。声明不会授予操作权限。
 原生桌面端拒绝包含 Web 页面的插件包。
 
 ## 能力

@@ -27,7 +27,7 @@ export function checkManifest(schemaRoot: string, update: boolean) {
   const ajv = new Ajv2020({ strict: false, validateFormats: false })
   const validate = ajv.compile(manifest)
   const headless = { artifact: 'plugin.wasm', stateful: false }
-  const view = { entry: 'overview', bindings: ['increment'] }
+  const view = { protocol: 1, entry: 'overview', bindings: ['increment'] }
   const background = {
     $schema: manifest.$id,
     id: '@acme/demo',
@@ -44,7 +44,9 @@ export function checkManifest(schemaRoot: string, update: boolean) {
     runtime: { headless: { ...headless, stateful: true }, view },
     capabilities: [{ cap: 'device:list', optional: true }],
   }
-  for (const sample of [background, native]) {
+  const components = { desktop: ['editText', 'selectFile'], mobile: ['grid', 'gestureSurface'] }
+  const extended = { ...native, runtime: { ...native.runtime, view: { ...view, components } } }
+  for (const sample of [background, native, extended]) {
     if (!validate(sample))
       throw new Error(`Valid CLI project refused: ${ajv.errorsText(validate.errors)}`)
   }
@@ -60,6 +62,15 @@ export function checkManifest(schemaRoot: string, update: boolean) {
     { capabilities: ['device:list'] },
     { capabilities: [{ cap: 'device:list', optional: 'true' }] },
   ]
+  for (const invalid of [
+    { entry: view.entry },
+    { ...view, protocol: 2 },
+    { ...view, components: { desktop: ['grid', 'grid'] } },
+    { ...view, components: { mobile: ['html'] } },
+    { ...view, components: { web: [] } },
+  ])
+    rejected.push({ runtime: { ...native.runtime, view: invalid } })
+
   for (const bindings of [['item', 'item'], ['*'], ['x'.repeat(65)], Array.from({ length: 65 }, (_, i) => String(i))])
     rejected.push({ runtime: { headless, view: { ...view, bindings } } })
 
