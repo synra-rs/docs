@@ -24,29 +24,6 @@
       }
     }
   },
-  "uiRuntime": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "artifact",
-      "entry"
-    ],
-    "description": "Web bundle metadata for older projects. Native Synra does not install these packages.",
-    "properties": {
-      "artifact": {
-        "type": "string",
-        "description": "Path to the `ui.zip` file, relative to the manifest."
-      },
-      "entry": {
-        "type": "string",
-        "description": "HTML entry point inside the zip, for example `index.html`."
-      },
-      "defaultPage": {
-        "type": "string",
-        "description": "`pages[].key` to open when the plugin's page is requested without one."
-      }
-    }
-  },
   "capability": {
     "type": "object",
     "additionalProperties": false,

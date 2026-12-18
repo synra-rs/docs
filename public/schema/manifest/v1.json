@@ -114,18 +114,9 @@
         "headless": {
           "$ref": "#/$defs/headlessRuntime"
         },
-        "ui": {
-          "$ref": "#/$defs/uiRuntime"
-        },
         "view": {
           "$ref": "#/$defs/nativeView"
         }
-      },
-      "not": {
-        "required": [
-          "view",
-          "ui"
-        ]
       }
     },
     "capabilities": {
@@ -133,41 +124,6 @@
       "description": "Each requested permission has a cap field. Authorizing execution and granting individual permissions are separate decisions.",
       "items": {
         "$ref": "#/$defs/capability"
-      }
-    },
-    "pages": {
-      "type": "array",
-      "description": "Routes belonging to a web bundle. A native view cannot declare routes.",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "key",
-          "title",
-          "path"
-        ],
-        "properties": {
-          "key": {
-            "type": "string",
-            "maxLength": 32,
-            "description": "Page identifier, unique within the plugin."
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 64,
-            "description": "Page title shown in navigation and the window title."
-          },
-          "path": {
-            "type": "string",
-            "pattern": "^/",
-            "description": "Route for the page, relative to the plugin's namespace."
-          },
-          "icon": {
-            "type": "string",
-            "maxLength": 64,
-            "description": "Icon name from the built-in set."
-          }
-        }
       }
     },
     "resources": {
@@ -384,22 +340,6 @@
       ]
     }
   },
-  "if": {
-    "properties": {
-      "runtime": {
-        "required": [
-          "view"
-        ]
-      }
-    }
-  },
-  "then": {
-    "properties": {
-      "pages": {
-        "maxItems": 0
-      }
-    }
-  },
   "$defs": {
     "headlessRuntime": {
       "type": "object",
@@ -423,29 +363,6 @@
           "items": {
             "type": "string"
           }
-        }
-      }
-    },
-    "uiRuntime": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "artifact",
-        "entry"
-      ],
-      "description": "Web bundle metadata for older projects. Native Synra does not install these packages.",
-      "properties": {
-        "artifact": {
-          "type": "string",
-          "description": "Path to the `ui.zip` file, relative to the manifest."
-        },
-        "entry": {
-          "type": "string",
-          "description": "HTML entry point inside the zip, for example `index.html`."
-        },
-        "defaultPage": {
-          "type": "string",
-          "description": "`pages[].key` to open when the plugin's page is requested without one."
         }
       }
     },

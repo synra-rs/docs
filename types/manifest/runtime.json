@@ -10,18 +10,9 @@
       "headless": {
         "$ref": "#/$defs/headlessRuntime"
       },
-      "ui": {
-        "$ref": "#/$defs/uiRuntime"
-      },
       "view": {
         "$ref": "#/$defs/nativeView"
       }
-    },
-    "not": {
-      "required": [
-        "view",
-        "ui"
-      ]
     }
   },
   "capabilities": {
@@ -29,41 +20,6 @@
     "description": "Each requested permission has a cap field. Authorizing execution and granting individual permissions are separate decisions.",
     "items": {
       "$ref": "#/$defs/capability"
-    }
-  },
-  "pages": {
-    "type": "array",
-    "description": "Routes belonging to a web bundle. A native view cannot declare routes.",
-    "items": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "key",
-        "title",
-        "path"
-      ],
-      "properties": {
-        "key": {
-          "type": "string",
-          "maxLength": 32,
-          "description": "Page identifier, unique within the plugin."
-        },
-        "title": {
-          "type": "string",
-          "maxLength": 64,
-          "description": "Page title shown in navigation and the window title."
-        },
-        "path": {
-          "type": "string",
-          "pattern": "^/",
-          "description": "Route for the page, relative to the plugin's namespace."
-        },
-        "icon": {
-          "type": "string",
-          "maxLength": 64,
-          "description": "Icon name from the built-in set."
-        }
-      }
     }
   },
   "resources": {

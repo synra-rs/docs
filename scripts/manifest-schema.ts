@@ -17,8 +17,6 @@ const manifest = {
   additionalProperties: false,
   required: ['id', 'version', 'title', 'publisher', 'sdk', 'wit', 'runtime', 'capabilities'],
   properties: { ...identity, ...runtime, ...services },
-  if: { properties: { runtime: { required: ['view'] } } },
-  then: { properties: { pages: { maxItems: 0 } } },
   $defs: definitions,
 }
 
@@ -54,6 +52,8 @@ export function checkManifest(schemaRoot: string, update: boolean) {
     { schemaVersion: 1 },
     { sdk: {} },
     { runtime: { view } },
+    { runtime: { headless, ui: { artifact: 'ui.zip', entry: 'index.html' } } },
+    { pages: [] },
     { runtime: { headless: { artifact: 'plugin.wasm' } } },
     { runtime: { headless, view, ui: { artifact: 'ui.zip', entry: 'index.html' } } },
     { pages: [{ key: 'main', path: '/', title: 'Demo' }] },
