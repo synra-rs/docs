@@ -1,0 +1,113 @@
+/* Keep the default hero's image-first order on narrow screens. */
+.VPHome .VPHero .name {
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  padding-bottom: 0.1em;
+}
+
+.VPHome .VPHero .text {
+  font-size: clamp(1.8rem, 3.7vw, 3.15rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.VPHome .VPHero .tagline {
+  padding-top: 1.25rem;
+  font-size: clamp(1rem, 1.55vw, 1.25rem);
+  line-height: 1.65;
+  text-wrap: balance;
+  max-width: 31rem;
+}
+
+.VPHome .VPHero .image-src {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 16px rgb(64 35 174 / 14%));
+}
+
+.dark .VPHome .VPHero .image-src,
+.dark .VPNavBarTitle .logo {
+  filter: brightness(2) saturate(0.56) drop-shadow(0 8px 14px rgb(29 13 88 / 28%));
+}
+
+.VPHome .VPFeature .icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ebe6ff;
+}
+
+.VPHome .VPFeature .icon img {
+  width: 25px;
+  height: 25px;
+}
+
+.VPHome .VPFeature .title {
+  font-size: 1.125rem;
+}
+
+.VPHome .VPFeature .details {
+  padding-top: 0.65rem;
+  line-height: 1.75;
+  font-size: 0.95rem;
+}
+
+.VPHome .VPFeature.link {
+  background: color-mix(in srgb, var(--vp-c-bg-soft) 76%, var(--vp-c-bg));
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 18px;
+}
+
+.VPHome .VPFeature.link:is(:hover, :focus-visible) {
+  border-color: var(--vp-c-brand-1);
+}
+
+@media (min-width: 960px) {
+  .VPHome .VPHero .image-container {
+    transform: translate(0, 0);
+  }
+
+  .VPHome .VPHero .image-src {
+    max-width: min(31vw, 390px);
+    max-height: none;
+  }
+
+  .VPHome .VPHero .main {
+    width: 52%;
+  }
+
+  .VPHome .VPFeature .box {
+    padding: 28px;
+  }
+}
+
+@media (max-width: 639px) {
+  .VPHome .VPHero .image-bg {
+    width: 160px;
+    height: 160px;
+  }
+
+  .VPHome .VPHero .image {
+    margin-bottom: -42px;
+  }
+
+  .VPHome .VPHero .action {
+    padding: 4px;
+  }
+
+  .VPHome .VPHero .VPButton.medium {
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .VPHome .VPHero .action:has(a[href^="https://github.com/"]) {
+    display: none;
+  }
+}
+
+.VPHome .VPFeature .link-text-value {
+  color: var(--vp-c-brand-1);
+}

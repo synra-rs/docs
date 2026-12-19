@@ -1,127 +1,55 @@
 ---
-title: Plugins
+title: "Manage plugins"
+description: "Install and sync a plugin, adjust access, check publishers and update packages."
 ---
 
-# Plugins
+# Manage plugins
 
-Plugins supply Synra's concrete features. The application provides their installation, permissions,
-lifecycle and page container.
+Each device manages its own copy of a plugin. Pairing lets hosts communicate. It grants no plugin access by itself.
 
-## Install
+## Install and enable
 
-### From a directory
-
-**From a directory** takes a built package folder or a package file.
-The host validates the actual manifest, component, UI archive and any supplied signature before it
-stores anything.
-
-A hybrid package carries a Rust/Wasm component and a UI ZIP under one manifest.
-
-### From the registry
-
-Registry search queries the sources configured in **Settings → Plugins and sources**, in order.
-There is no built-in public catalogue, and an empty list turns registry installs off.
-
-Search by name or exact package id, then open a result to preview it before downloading.
-The preview names the plugin, version, publisher, the key the index lists for that publisher, the
-requested permissions and the package size. Installing runs the same checks as a local package.
-
-::: tip A source is not a trust decision
-Adding a registry, or finding a package in one, trusts nobody and grants nothing.
-The publisher key and the plugin's capabilities are decided separately.
-:::
-
-## Publisher keys
-
-A signed package records the key that signed it. A key this device has not reviewed starts as
-**Not reviewed**, and the plugin list marks it **Publisher not trusted**.
-**Publishers** opens every key this device has seen, and counts those still needing a decision.
-
-| State | Meaning |
+| Platform | Open a package |
 | --- | --- |
-| Not reviewed | A package signed with this key was verified here; nobody has compared it yet |
-| Trusted | You accepted this key for future packages from that publisher |
-| Revoked | You rejected this key; an installed plugin may still run |
+| Windows | Press Ctrl+3 and choose a `.synra` file. You can also drop a single package on the main window and choose to review it. |
+| Android | Open **插件 → 导入插件包**. Select a package up to 96 MiB. Files shared as `application/x-synra` appear in the import queue for individual review. |
 
-Compare the fingerprint with the one the publisher gave you before trusting a key.
-The decision belongs to the key, not the display name: the same name under a different key is a
-different publisher. Trusting a key still grants no capability.
+Check the package ID, version, origin, publisher fingerprint and permissions. **Install and enable** grants the supported declarations in one step, including optional ones. Missing required capabilities block activation. Unsigned packages cannot prove publisher identity.
 
-## Approve and enable
+## Sync to a paired device
 
-| Step | Meaning |
+1. Open a **running** plugin. In its management card choose **Sync to device** on Windows or **同步到其他设备** on Android.
+2. Select an online, paired device. Only an explicit missing-package reply allows sending. A timeout leaves the remote state unknown.
+3. Verify the device and package before sending. Choose **Receive and enable** on Windows Home or **接收并启用** in Android **插件**. The receiving host verifies, installs, grants supported access and starts the plugin.
+
+Sync carries the manifest, component and any package signature. Settings, private data, keys and permission records stay local. Manage an existing installation on its own device.
+
+## Which actions need a prompt?
+
+| Action | Behavior after installation |
 | --- | --- |
-| Install | Validate and store the package |
-| Confirm | Explicitly allow the plugin to run |
-| Grant capabilities | Choose the permitted operations and scopes |
-| Enable | Request activation |
-| Open | Enter the plugin's own page |
+| Clipboard, supported HTTPS links and supported keyboard shortcuts | Run with the corresponding permissions. Windows checks the target and action again. |
+| Remote input session | An authorized session needs no second prompt. To end it, choose Stop or press Esc in the Synra window on Windows. |
+| Selected text | Direct sharing requires its own grant. Otherwise review the selection locally. |
+| Files | Confirm the chosen file and device when sending from a picker. The recipient reviews each offer before saving. |
+| Launch a registered application | Windows asks for one launch of a locally registered executable. The remote device cannot provide a path or arguments. |
 
-::: info No capabilities still needs confirmation
-“No permissions required” describes an empty capability list. If approval is pending, choose
-“Allow running”; installation and the enabled switch do not silently approve it.
-:::
+## Change access or stop a plugin
 
-Existing grants open in view mode; choose edit to change them. New capabilities are not preselected.
-A failed save keeps your draft so you can correct the cause and retry.
+Open the plugin to use its panel. On Windows, pin a plugin with a panel to Home for quicker access. Closing the panel ends its interaction session. An enabled plugin can still respond to permitted incoming events.
 
-## Updates
+Disable the plugin before editing grants. Check that all required permissions are still available before enabling it again. Revoking access stops the plugin. Uninstalling it also deletes its local plugin data.
 
-**Check for updates** asks the configured registry what it publishes for one installed plugin.
-The answer shows the version and whether it asks for the same or for additional permissions.
-Nothing is installed until you choose **Update**.
+## Publisher keys and updates
 
-Background checks run once a day for installed plugins.
-**Settings → Plugins and sources → Plugin updates** selects what happens next:
+Check the signing fingerprint with the publisher before marking it trusted. Trust does not grant access. Revoking a fingerprint disables **all plugins signed with it**. Resetting trust does not restart them.
 
-| Policy | Background behaviour |
-| --- | --- |
-| Check manually | No background request; **Check for updates** still works |
-| Notify only | Checks, then reports available updates without installing |
-| Same major version | Installs a verified update that keeps the major version |
-| All stable versions | Installs any verified stable update |
+On Windows use **Ctrl+4 → Plugin updates** to configure npm or `static:` sources. In **Ctrl+3 → Discover plugins**, search npm by keyword or a static source by full ID. Review the downloaded package before installing.
 
-Automatic installation is deliberately narrow: it needs the same trusted publisher key, no added
-capability, and a package that passed verification. A version that asks for new permissions waits
-for a person. An update keeps plugin data.
+The default update policy only notifies you. Automatic installation requires a trusted matching signing key, a version that fits your policy and no new permissions. For manual upgrades stop the plugin, review a newer version from the same publisher and check its requested access. Updates preserve plugin data.
 
-## Activity and limits
+## Audit and limits
 
-**Recent calls** lists this plugin's allowed and refused calls on this device, with elapsed time
-and a trace a report can quote. **Clear history** removes those records only; plugin data and
-permissions stay. Retention is set under **Settings → Plugins and sources → Audit history** and is
-applied at the next start.
+Open **Limits & audit** on Windows or **额度与审计** on Android to inspect the plugin's limits and recent calls. The default retention is 14 days, configurable from 1 to 3,650 days. Shortening retention affects every plugin in the profile and can permanently delete older entries.
 
-Each plugin also runs inside limits for memory, instances, calls per second, call time, storage,
-open transfers, events, network requests and filesystem operations. Exceeding one returns a
-structured error to that call; the host and other plugins keep running.
-
-## Synchronize to devices
-
-Choose **Sync to devices**, inspect the plan and select a paired target.
-The target must be reachable to inspect its installed plugins. “Needs plugin files” is a plan
-result, not proof that an offline device accepted a transfer.
-
-A received package goes through installation checks. Review the receiving host's confirmation,
-permissions and enabled state before opening it.
-
-## Open and return
-
-Desktop plugins open in a separate window. Android uses an independent plugin Activity with a
-native return bar and system Back. Navigation remains available outside the plugin document.
-
-Some operations need per-request consent on another host. Pairing and a static grant do not accept
-that request for the other user.
-
-## Disable and remove
-
-Disabling stops calls while preserving saved data.
-
-Removal offers a choice about saved data. Use the keep-data option when you intend to reinstall;
-check the confirmation rather than assuming uninstall always deletes or always retains it.
-
-## Next
-
-- [Capabilities](/reference/capabilities).
-- [Write a plugin](/plugins/getting-started).
-- [Troubleshooting](/guide/troubleshooting).
+See [capabilities](/reference/capabilities) or [troubleshooting](/guide/troubleshooting).

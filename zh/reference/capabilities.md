@@ -1,80 +1,48 @@
 ---
-title: 能力
+title: "能力"
+description: "对照原生 SDK 调用、接收端动作与清单权限。"
 ---
 
 # 能力
 
-能力描述一个操作及作用范围。清单声明、用户授权和宿主实现是三个不同条件。
+在 `manifest.json` 中声明能力。宿主会核对组件导入与声明，运行时还会检查当前设备的授权、范围和调用上下文。[安装并启用](/zh/guide/plugins)一次授予全部可用权限。插件在某能力缺失时仍能工作，才将其标记为可选。
 
-## 语法
+## 设备与事件
 
-```text
-log:info
-device:list
-device:send:01900000-0000-7000-8000-000000000001
-storage:local:read
-network:fetch:api.example.com
-```
-
-| 约束 | 限制 |
+| 能力 | 用途 |
 | --- | --- |
-| 段数 | 最多 6 |
-| 编码后的总长度 | 最多 256 字节 |
-| 前缀段长度 | 最多 64 字节 |
-| 域 | 下列十个域之一 |
+| `device:list` | 查询已配对且未屏蔽的设备和在线状态 |
+| `device:send:<UUID>` 或 `device:send:*` | 指定单台设备或允许逐次选择任一符合条件的目标 |
+| `event:subscribe:_synra.device.changed` | 配合 `device:list` 和 `handles`，收到本机变化提示后重新查询列表 |
+| `event:emit:_plugin.@acme/notes.ready` | 在本机发出属于本插件的声明事件 |
+| `event:subscribe:_plugin.@acme/notes.*` | 通过 `handles` 与 `on_event` 接收匹配事件 |
 
-限定部分按域定义语法，包括设备 UUID、事件名、网络主机和路径。
-裸通配符不是能力。
+发送通配范围允许逐次向单台设备调用。当前原生宿主不提供通用广播。查询对端插件状态也要检查 `device:list` 与目标发送权限。
 
-## 域
+## 文字与文件
 
-| 域 | 用途 | 示例 |
-| --- | --- | --- |
-| `log` | 日志 | `log:info` |
-| `event` | 发出与接收事件 | `event:emit:_plugin.@acme/notes.ready` |
-| `device` | 设备与会话 | `device:list` |
-| `storage` | 插件存储 | `storage:local:read` |
-| `network` | 宿主代理 HTTP | `network:fetch:api.example.com` |
-| `fs` | 范围文件访问 | `fs:read` |
-| `file` | 传输权限 | `file:transfer:send` |
-| `platform` | 原生宿主操作 | `platform:notify` |
-| `action` | 声明动作 | `action:declare:debug` |
-| `ui` | UI 能力声明 | `ui:page:settings` |
-
-语法能表达的操作，多于某一个宿主已经实现的操作。
-
-## 模式与具体检查
-
-授权模式用于匹配具体请求。`device:send:*` 可以覆盖具体设备 UUID；
-只授权一个 UUID 不会允许向所有设备发送。
-
-| 模式 | 含义 |
+| 能力 | 原生行为 |
 | --- | --- |
-| `*` | 一个完整段 |
-| `**` | 零个或多个段 |
-| 按域定义的限定模式 | 按对应限定部分的规则解析 |
+| `platform:read-clipboard` | Android 在前台按钮交互中读取一次文字 |
+| `platform:write-clipboard` | Windows 处理定向写入请求，Android 接受与当前手势匹配的回复 |
+| `platform:paste-clipboard` | Windows 在获准写入后模拟 Ctrl+V |
+| `platform:read-selection` | 请求读取 Windows 前台选区 |
+| `platform:share-selection` | 允许直接回传选区，浏览器 Ctrl+C 兜底还需 `platform:simulate-keys` |
+| `file:transfer:send` | 向绑定目标发送已确认文件，或请求取消 |
+| `file:transfer:selection` | 配合发送权限，将 Windows 资源管理器选中的单个文件发送给直接请求方 |
+| `file:transfer:read` | 查看本插件发送任务的状态与字节数 |
 
-不要把普通前缀字符串当成隐式通配符。
-网络主机、方法、路径和事件模式应符合匹配版本宿主及 verify 工具接受的语法。
+手机与电脑分别授权。文件发送还会核对配对目标与发送范围。`platform:paste-clipboard` 等接收端能力允许宿主执行相应行为，插件不会因此获得可随意调用的粘贴函数。
 
-## 输入会话权限
+## 输入与本地服务
 
-| 一端 | 必需检查 |
+| 能力 | 范围 |
 | --- | --- |
-| 控制端 | `device:input`、具体 `device:send:<UUID>`、目标已配对且未阻止 |
-| 接收端 | 插件启用并获准运行、当前授权、`platform:control-pointer`、本次会话同意 |
+| `device:input` | 手机发起输入会话，要求已配对且拥有目标发送权限 |
+| `platform:control-pointer` | Windows 接收指针控制，授权后建立连接无需每次再弹窗 |
+| `platform:simulate-keys` | 在 Windows 前台窗口执行支持的快捷键 |
+| `platform:open-url` | 通过默认浏览器打开经校验的 HTTPS 链接 |
+| `platform:open-path` | 请求启动已登记应用，本机需确认 |
+| `storage:local:read`、`storage:local:write` | 读写本插件的私有存储 |
 
-接收能力通过 WIT 的 receiver-capability 元数据声明。
-它不会暴露无需授权的原生函数，也不会让发送方替接收方同意。
-
-## 确认与执行检查
-
-安装时核对实际导入与声明，调用时复核当前权限及范围。
-权限变化可以结束持续任务。没有能力的插件仍需明确批准运行。
-
-使用最小必要范围，并说明用途。即使已获授权，宿主不支持时仍会拒绝。
-
-## 下一步
-
-- [Manifest](/zh/plugins/manifest)。
-- [错误码](/zh/reference/errors)。
+可对照 [WIT 声明](https://github.com/synra-rs/synra-core/blob/main/wit/source/host.wit)和[原生宿主映射](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/plugins/capabilities.rs)。SDK 中可能包含当前宿主未接入的能力。即使 `host::env_can` 通过，也要处理[调用失败](/zh/reference/errors)。

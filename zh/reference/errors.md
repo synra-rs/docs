@@ -1,66 +1,41 @@
 ---
-title: 错误码
+title: "错误码"
+description: "分别处理 Wasm 宿主调用错误、页面错误和传输结果不确定的情况。"
 ---
 
 # 错误码
 
-根据结构化错误码分支处理，不要匹配翻译后的界面文字。
+先确认失败调用的返回类型。按稳定错误码或枚举值处理，界面文案可能随语言或版本变化。
 
-## 错误形态
+## 宿主调用
 
-| 边界 | 消息表示 | 其他上下文 |
-| --- | --- | --- |
-| 插件客户端 `SynraError` | 面向人的消息字符串 | 错误码、可重试性、建议动作和可选详情 |
-| 宿主管理 `IpcError` | 可本地化的消息键 | 错误码、可选 params/details、可重试性和建议动作 |
+返回 `Outcome` 的 WIT 调用失败时，检查 `Outcome::Err(error)`。错误包含 `code`、`message` 和可选 `details`。[通用调用层](https://github.com/synra-rs/synra-core/blob/main/crates/synra-plugin-host/src/host_calls/errors.rs)定义了以下错误码。
 
-序列化可能省略可选字段与空数组。
-消费方按各自声明的类型处理缺省 `actions`、`params` 和 `details`。
+| 错误码 | 处理建议 |
+| --- | --- |
+| `unknownFunction` | 核对导入名称、SDK 和宿主版本 |
+| `capabilityDenied` | 检查清单、本机授权、目标范围和插件修订 |
+| `rateLimited` | 降低调用频率，合并刷新 |
+| `quotaExceeded` | 释放资源或减少请求量后再试 |
+| `badArgument` | 修正输入、大小或格式 |
+| `hostFailed` | 查看本机首条错误并检查底层服务 |
+| `notImplemented` | 当前宿主未接入该操作，请禁用相应入口 |
+| `sideEffectNotAllowed` | 将有副作用的操作从只读回调移到允许的交互中 |
 
-## 错误码目录
+适配器还会返回专用错误码。例如，Android 剪贴板手势失效会返回 `unavailable`，读取超过 1,024 个 UTF-8 字节的文字会返回 `tooLarge`。遇到未知错误码时提示操作未完成。
 
-| 错误码 | 含义 | 按错误码可重试 |
-| --- | --- | --- |
-| `capability_denied` | 缺少所需授权或范围 | 否 |
-| `plugin_not_installed` | 缺少对应插件 | 否 |
-| `device_offline` | 目标当前不可达 | 是 |
-| `not_paired` | 需要配对 | 否 |
-| `transport_not_open` | 链路尚不可用 | 是 |
-| `transfer_failed` | 传输失败 | 是 |
-| `integrity_mismatch` | 摘要不匹配 | 否 |
-| `payload_too_large` | 负载超过上限 | 否 |
-| `timeout` | 操作超时 | 是 |
-| `rate_limited` | 调用频率超限 | 是 |
-| `unsupported` | 宿主或平台不支持操作 | 否 |
-| `invalid_argument` | 输入无效 | 否 |
-| `scheme_not_allowed` | URL 协议被拒绝 | 否 |
-| `host_not_allowed` | HTTP 主机不在允许范围 | 否 |
-| `ip_not_allowed` | 解析地址被拒绝 | 否 |
-| `redirect_blocked` | 跳转离开允许范围 | 否 |
-| `response_too_large` | 响应超过上限 | 否 |
-| `protocol_violation` | 违反契约或命名空间 | 否 |
-| `protocol_version_unsupported` | 对端协议不兼容 | 否 |
-| `plugin_trapped` | Guest trap 或超过运行时限制 | 否 |
-| `plugin_timeout` | 插件执行超时 | 否 |
-| `internal` | 未预期失败 | 是 |
+## 原生页面
 
-最后一列是协议错误码的默认分类，不代表可以自动重复业务操作。
+[页面契约](https://github.com/synra-rs/synra-core/blob/main/wit/source/types.wit)通过 `ViewError` 表达页面操作失败。
 
-## 重试与恢复
+| Rust 枚举 | 检查项 |
+| --- | --- |
+| `Unavailable` | 页面入口、运行实例和当前角色的控件支持 |
+| `Stale` | 页面 ID 和请求序号，丢弃旧会话事件 |
+| `Rejected` | 节点、绑定名、输入类型和当前状态 |
 
-可重试网络错误可以支持重试幂等读取，
-不表示可以在结果未知时重放点击、传输决定或其他副作用。
+## 执行结果未知
 
-`capability_denied` 应检查声明和当前授权，
-`unsupported` 应选择受支持路径，`not_paired` 应先完成配对。
-摘要不匹配按错误码默认分类不可重试；应检查或重建源文件，
-必要时明确发起一次新的传输。
+操作成功后也可能发生超时或出现 `unconfirmed`。再次粘贴、发送按键或传文件前，先检查目标应用或收件箱。诊断记录只需保留必要的 ID 和状态，避免记录文件和剪贴板正文。
 
-## 有用上下文
-
-在失败操作附近显示对应建议动作和带参数的原因，保存失败时保留表单草稿。
-报告中包含首条错误和任务标识，避免转发私密负载或秘密。
-
-## 下一步
-
-- [故障排查](/zh/guide/troubleshooting)。
-- [能力](/zh/reference/capabilities)。
+详见[事件](/zh/reference/events)和[故障排查](/zh/guide/troubleshooting)。

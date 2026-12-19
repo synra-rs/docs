@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import taskLists from 'markdown-it-task-lists'
 import { defineConfig } from 'vitepress'
+import { search } from './search'
 
 const REPO = 'https://github.com/synra-rs/docs'
 const ORIGIN = 'https://synra-app.dev'
@@ -17,7 +18,7 @@ const OUT_DIR = fileURLToPath(new URL('../dist', import.meta.url))
 /**
  * The English sidebar. The Chinese one below mirrors it exactly -- same pages, same order -- so a
  * reader who switches locale keeps their bearings. Only the labels differ, and
- * `scripts/check-structure.mjs` enforces that the two stay in step.
+ * `scripts/check-structure.ts` enforces that the two stay in step.
  */
 const enSidebar = [
   {
@@ -32,8 +33,7 @@ const enSidebar = [
     text: 'Using Synra',
     items: [
       { text: 'Devices & Pairing', link: '/guide/devices-and-pairing' },
-      { text: 'Tasks & Transfers', link: '/guide/transfers' },
-      { text: 'Plugins', link: '/guide/plugins' },
+      { text: 'Manage Plugins', link: '/guide/plugins' },
       { text: 'Troubleshooting', link: '/guide/troubleshooting' },
     ],
   },
@@ -75,8 +75,7 @@ const zhSidebar = [
     text: '使用',
     items: [
       { text: '设备与配对', link: '/zh/guide/devices-and-pairing' },
-      { text: '任务与传输', link: '/zh/guide/transfers' },
-      { text: '插件', link: '/zh/guide/plugins' },
+      { text: '插件管理', link: '/zh/guide/plugins' },
       { text: '故障排查', link: '/zh/guide/troubleshooting' },
     ],
   },
@@ -107,26 +106,26 @@ const zhSidebar = [
 
 const repoNav = [
   { text: 'Guide', link: '/guide/introduction', activeMatch: '^/guide/' },
-  { text: 'Plugins', link: '/plugins/getting-started', activeMatch: '^/plugins/' },
+  { text: 'Plugin Development', link: '/plugins/getting-started', activeMatch: '^/plugins/' },
   { text: 'Reference', link: '/reference/capabilities', activeMatch: '^/reference/' },
   {
-    text: 'Downloads',
+    text: 'Resources',
     items: [
-      { text: 'Releases', link: 'https://github.com/synra-rs/synra-app/releases' },
-      { text: 'Kernel crates', link: 'https://github.com/synra-rs/synra-core' },
+      { text: 'Native app', link: 'https://github.com/synra-rs/synra' },
+      { text: 'Core and SDK', link: 'https://github.com/synra-rs/synra-core' },
     ],
   },
 ]
 
 const zhRepoNav = [
   { text: '指南', link: '/zh/guide/introduction', activeMatch: '^/zh/guide/' },
-  { text: '插件', link: '/zh/plugins/getting-started', activeMatch: '^/zh/plugins/' },
+  { text: '插件开发', link: '/zh/plugins/getting-started', activeMatch: '^/zh/plugins/' },
   { text: '参考', link: '/zh/reference/capabilities', activeMatch: '^/zh/reference/' },
   {
-    text: '下载',
+    text: '资源',
     items: [
-      { text: '版本发布', link: 'https://github.com/synra-rs/synra-app/releases' },
-      { text: '内核 crate', link: 'https://github.com/synra-rs/synra-core' },
+      { text: '原生应用', link: 'https://github.com/synra-rs/synra' },
+      { text: '内核与 SDK', link: 'https://github.com/synra-rs/synra-core' },
     ],
   },
 ]
@@ -135,11 +134,12 @@ const zhRepoNav = [
 export default defineConfig({
   title: 'Synra',
   description:
-    'Cross-device action orchestration. One action on one device becomes an execution on another, and what happens is defined by plugins.',
+    'Synra is a platform for connecting devices. It handles discovery, pairing and communication so plugins can define how devices work together.',
   lang: 'en-US',
   cleanUrls: true,
   lastUpdated: true,
   outDir: OUT_DIR,
+  vite: { server: { watch: { ignored: ['**/target/**'] } } },
 
   /**
    * Keep the repository's own documents out of the site.
@@ -151,15 +151,16 @@ export default defineConfig({
    * For `README.md` it is also a correctness fix: its relative links point at repository files
    * rather than routes, which fails the dead-link check.
    */
-  srcExclude: ['README.md', 'CONTRIBUTING.md', '.vitepress/writing-style.md'],
+  srcExclude: ['target/**', 'README.md', 'CONTRIBUTING.md', '.vitepress/writing-style.md'],
 
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }],
-    ['link', { rel: 'apple-touch-icon', href: '/brand-mark.png' }],
-    ['meta', { name: 'theme-color', content: '#0b0b0f' }],
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
+    ['meta', { name: 'theme-color', content: '#5b3bc3' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Synra' }],
-    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { property: 'og:image', content: `${ORIGIN}/brand-mark.png` }],
+    ['meta', { name: 'twitter:card', content: 'summary' }],
     // Schema discovery for tooling.
     ['link', { rel: 'alternate', type: 'application/schema+json', href: '/schema/manifest/v1.json' }],
   ],
@@ -182,7 +183,8 @@ export default defineConfig({
   themeConfig: {
     logo: '/brand-mark.png',
     siteTitle: 'Synra',
-    socialLinks: [{ icon: 'github', link: 'https://github.com/synra-rs' }],
+    search,
+    socialLinks: [{ icon: 'github', link: 'https://github.com/synra-rs/synra' }],
 
     /**
      * Three levels in the right-hand outline, site-wide.
@@ -207,18 +209,17 @@ export default defineConfig({
       lang: 'en-US',
       title: 'Synra',
       description:
-        'One action on one device becomes an execution on another. Both sides are hosts; plugins decide what happens.',
+        'Synra is a platform for connecting devices. It handles discovery, pairing and communication so plugins can define how devices work together.',
       themeConfig: {
         nav: repoNav,
         sidebar: enSidebar,
         editLink: { pattern: `${REPO}/edit/main/:path`, text: 'Edit this page on GitHub' },
         footer: {
           message: 'Released under the MIT License.',
-          copyright: 'Two hosts, either direction. Plugins decide what happens.',
+          copyright: 'Synra · Windows and Android',
         },
         outline: { level: [2, 3], label: 'On this page' },
         docFooter: { prev: 'Previous', next: 'Next' },
-        search: { provider: 'local' },
       },
     },
 
@@ -227,7 +228,7 @@ export default defineConfig({
       lang: 'zh-CN',
       link: '/zh/',
       title: 'Synra',
-      description: '一台设备上的一个动作，变成另一台设备上的一次执行。两端都是宿主，做什么由插件决定。',
+      description: 'Synra 是一个由插件驱动的设备互联平台。Synra 负责设备发现、配对和通信，插件决定设备如何协作。',
       themeConfig: {
         nav: zhRepoNav,
         sidebar: zhSidebar,
@@ -241,12 +242,11 @@ export default defineConfig({
         lastUpdated: { text: '更新于' },
         editLink: { pattern: `${REPO}/edit/main/:path`, text: '在 GitHub 上编辑此页' },
         footer: {
-          message: '基于 MIT 协议开源发布。',
-          copyright: '两端对等，任一方向。做什么由插件决定。',
+          message: '基于 MIT 许可证开源。',
+          copyright: 'Synra · Windows 与 Android',
         },
         outline: { level: [2, 3], label: '本页目录' },
         docFooter: { prev: '上一页', next: '下一页' },
-        search: { provider: 'local' },
       },
     },
   },

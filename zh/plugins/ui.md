@@ -1,10 +1,11 @@
 ---
 title: 编写界面
+description: 用 GPUI 与 Compose 渲染原生控件，处理触控、附件、剪贴板与页面刷新。
 ---
 
 # 编写界面
 
-Wasm 组件返回一棵控件树，桌面应用将其映射为原生控件。插件只需依赖 Rust SDK。
+Wasm 组件返回一棵控件树，Windows 通过 GPUI 渲染，Android 通过 Jetpack Compose 渲染。焦点、外观、间距和系统选择器由宿主管理。插件只需依赖 Rust SDK。
 
 ## 声明页面
 
@@ -94,8 +95,30 @@ fn controls() -> Vec<ViewNode> {
 
 在 `interact` 中检查 `event.input`。按钮对应 `ViewInput::Press`，文件对应 `ViewInput::Attachment(token)`。
 只有节点 4、绑定 `sendText` 和 `ViewInput::Submitted(text)` 同时匹配时才处理这段消息。
-草稿、选区和输入法组合文本留在宿主。用户点击“提交给插件”后，插件才收到文本。
+草稿、选区和输入法组合文本留在宿主。用户明确提交后，插件才收到文本。
 若要发送给设备，仍需检查目标和发送权限。更新 SDK 后请重新构建 Wasm 组件。
+
+## 文件和 Android 系统分享
+
+在相应角色声明 `selectFile`，将 `pickFile` 加入绑定列表，并返回
+`ViewNode::select_file(23, peer.id, "pickFile")`。选定在线的已配对设备后才显示该控件。
+按钮文字和确认界面由宿主提供。
+
+先核对节点、绑定、页面和目标，再于同一次交互中消费 `ViewInput::Attachment(handle)`。
+详见[发送文件](/zh/plugins/authoring#发送文件)。
+
+Android 可以把系统分享的文件交给同一个控件。当前宿主会查找运行中的页面插件，
+要求声明 `platform:read-clipboard`、`file:transfer:selection` 且已获准 `file:transfer:send`。
+只有一个符合条件的插件时才显示首页快捷入口。选中目标设备后，打开的页面需有唯一的文件控件。
+请只申请业务实际需要的权限，Android 内容 URI 始终由宿主保管。
+
+## 触控与剪贴板交互
+
+需要处理手势时，在移动角色声明 `gestureSurface`。用 `ViewNode::gesture_surface` 指定目标设备以及一或两个触点上限。
+通过 `synra_plugin_sdk::export!(Plugin, views, gestures)` 导出。宿主负责控制捕获，失焦时结束会话。
+
+在前台按钮按下时读取 Android 剪贴板。只有本次手势联系的设备在 40 秒内回复，且原页面仍有效时，才允许写入一次。
+关闭页面或切换设备时应丢弃待处理请求。
 
 ## 等待设备回执
 
@@ -120,7 +143,7 @@ fn wait_for_reply(deadline: &mut u64) -> ViewEffect {
 双端插件通过 `host::env_host_kind()` 选择角色。执行内置操作时，使用接收端激活参数中的 `platform` 做平台映射。
 遇到未知平台应拒绝执行。执行前还需检查平台是否支持该能力，以及插件是否已获授权。
 
-## 使用权限
+## 检查权限和请求同步
 
 读取设备前先调用 `host::env_can("device:list")`。分别展示未授权、列表为空和读取失败三种状态。宿主在实际调用时再次检查授权。
 

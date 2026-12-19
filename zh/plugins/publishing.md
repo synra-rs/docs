@@ -1,5 +1,6 @@
 ---
 title: 签名与打包
+description: 给插件签名、打包本地安装文件并验证静态分发索引。
 ---
 
 # 签名与打包
@@ -30,7 +31,7 @@ synra-plugin sign --dir dist --key path/to/private-key
 synra-plugin sign --dir dist --verify path/to/public-key.txt
 ```
 
-签名绑定清单摘要及Wasm 组件摘要。
+签名绑定清单摘要及 Wasm 组件摘要。
 修改文件或重新构建后，需要重新签名。
 签名不会让未经核实的发布者自动可信，也不会授予能力。
 
@@ -40,7 +41,8 @@ synra-plugin sign --dir dist --verify path/to/public-key.txt
 synra-plugin pack --dir dist --out plugin.synra
 ```
 
-在桌面插件管理中打开 `plugin.synra`，核对发布者指纹与权限后再批准。
+在桌面端插件管理或 Android 插件导入界面选择 `plugin.synra`，核对发布者指纹与权限后再安装并启用。
+插件签名、Windows 代码签名和 Android APK 签名彼此独立。
 供注册表分发时运行 `synra-plugin pack --dir dist --out plugin.tgz`。
 两种归档包含相同的签名文件，封装格式不同。
 
@@ -60,9 +62,8 @@ synra-plugin publish --index bucket/@your-scope/hello-synra.json
 
 ## 更新与用户决定
 
-使用有意义的版本，并保持发布者身份一致。
-新增能力需要检查；安装更新不代表允许所有新操作。
-公钥变化和发布者撤销也有独立的信任决定。
+提高版本号并保持发布者 ID 与签名身份一致。桌面自动更新要求密钥相同且受信任、权限没有新增、版本符合更新策略。
+手动升级需要重新审核新包。吊销密钥将停用所有使用该指纹的插件。设备同步只安装对方缺少的插件。
 
 ## 下一步
 

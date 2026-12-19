@@ -121,7 +121,7 @@
     },
     "capabilities": {
       "type": "array",
-      "description": "Each requested permission has a cap field. Authorizing execution and granting individual permissions are separate decisions.",
+      "description": "Each entry names a capability. Installing and enabling a plugin grants all supported requests, including optional ones. The host checks access on every call.",
       "items": {
         "$ref": "#/$defs/capability"
       }
@@ -251,7 +251,7 @@
     },
     "handles": {
       "type": "array",
-      "description": "Events this plugin wants to receive. An event that is not listed here is never delivered. Entries may name a built-in event or this plugin's own namespace; the host validates supported patterns.",
+      "description": "Subscriptions for routed events. The host checks selectors and grants. Private replies to host calls go directly to the requesting instance.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -375,7 +375,7 @@
       "properties": {
         "cap": {
           "type": "string",
-          "description": "A capability in `domain:resource:action` form. `*` matches one segment; `**` matches one or more."
+          "description": "A capability such as `device:list`, `device:send:*` or `file:transfer:send`. The domain determines which scopes are valid."
         },
         "optional": {
           "type": "boolean",
@@ -385,7 +385,7 @@
         "reason": {
           "type": "string",
           "maxLength": 256,
-          "description": "Why the plugin needs this. Shown to the user in the permission prompt."
+          "description": "Why the plugin needs this capability. The host shows the reason during review."
         }
       }
     },

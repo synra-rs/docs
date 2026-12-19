@@ -41,38 +41,6 @@
   accent-color: var(--synra-accent-strong);
 }
 
-/* ── The home page's demo panel ──────────────────────────────────────────────
- *
- * A device screen: dark in both themes, monospace, fixed line height so the typewriter animation
- * does not reflow the panel as lines appear.
- */
-
-.synra-demo {
-  background: var(--synra-term-bg);
-  color: var(--synra-term-fg);
-  border: 1px solid var(--synra-term-line);
-  border-radius: 10px;
-  padding: 1rem 1.15rem;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.86rem;
-  line-height: 1.7;
-  overflow-x: auto;
-}
-
-.synra-demo__line {
-  white-space: pre;
-  min-height: 1.7em;
-}
-
-.synra-demo__prompt {
-  color: var(--synra-accent);
-  user-select: none;
-}
-
-.synra-demo__dim {
-  color: var(--synra-term-dim);
-}
-
 /* ── Tables ──────────────────────────────────────────────────────────────────
  *
  * The reference pages are table-heavy (capabilities, events, error codes). The default theme's
@@ -92,7 +60,8 @@
 }
 
 .vp-doc td code {
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ── Print ───────────────────────────────────────────────────────────────────

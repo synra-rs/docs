@@ -1,90 +1,44 @@
 ---
-title: Troubleshooting
+title: "Troubleshooting"
+description: "Troubleshoot discovery, pairing records, plugin sync and startup."
 ---
 
 # Troubleshooting
 
-First identify the failing stage: discovery, connection, pairing, plugin approval or the operation itself.
-
-## Start with the host
-
-Keep both hosts running, bring mobile Synra to the foreground, and open the host's console or
-diagnostics. Record both sides' versions and logs around the same operation.
-
-If using the source CLI, its local diagnostic is also available:
-
-```sh
-synra doctor
-synra --output json doctor
-```
-
-A successful local diagnostic does not establish peer connectivity or native plugin effects.
+Start with both apps running and Android in front. Check the device ID, online status, active profile and plugin version on each side. Updating the plugin alone cannot add missing host capabilities.
 
 ## Devices cannot see each other
 
-1. Confirm the same reachable network. Guest Wi-Fi isolation and VPN routes may separate devices.
-2. Allow Synra through the firewall for UDP discovery and TCP connections.
-3. Scan from both sides. Compare query and received-announcement logs.
-4. Check active network interfaces and the receiving app's foreground state.
+- Use the same trusted LAN. Guest Wi-Fi, client isolation or a VPN may prevent local discovery. Check Android local network access.
+- Allow Synra on the Windows private network. Discovery uses UDP 32101. Connections use an advertised, dynamic TCP port. A visible device may still be unreachable.
+- On Windows, exit `--demo` or `--snapshot` mode. Both disable the live listener. Scan again and check the blocked list.
+- If one device has lost its pairing, remove the stale record on the other and [pair again](/guide/devices-and-pairing).
 
-| Log or result | Establishes |
-| --- | --- |
-| `lan query` | A discovery query was sent |
-| `lan heard address:port` | An announcement with a TCP listening endpoint was received |
-| TCP connection established | That endpoint accepted a connection |
-| Plugin task succeeded | The relevant business operation completed |
+## The phone reports a receive failure
 
-::: info Discovery is not a connection test
-A `lan heard` line does not prove that the announced TCP port is reachable.
-The UDP reply endpoint and the advertised TCP listening endpoint have different roles.
-:::
+If the PC says the package transfer stopped, check the phone first. The sender may only see that the transfer ended.
 
-## Ports and connection refusal
+1. Update both **hosts**, especially the Android APK. Verify that you opened the expected build and [profile](/reference/paths).
+2. Check whether the same plugin ID is installed, disabled or waiting for permission. Sync cannot replace a local package. Manage or update the installed copy there.
+3. Check free space and the publisher fingerprint. Review the trusted package via **插件 → 导入插件包** to isolate an import error from a connection error.
+4. If it is missing, check the target again and retry while both apps are visible. Use **接收并启用** for package sync. The ordinary inbox only stores files.
 
-UDP discovery defaults to **32101**. The application's TCP listening port is chosen at startup and
-advertised to peers; the daemon defaults to **47100** and has its own command-line options.
+## A paired device is missing
 
-Use the current announcement and allow the application through the firewall rather than relying on
-a fixed app TCP port. A peer's temporary connection source port is not its listening port.
+Check the device IDs and [profiles](/reference/paths) on both ends. On Windows, the `--profile` argument selects the data directory. On Android, preview and release builds store data separately. Open the original profile and check the paired list again.
 
-Connection refusal, including Windows error **10061**, means the TCP connection was refused.
-Check the target's running listener and current endpoint. Update both hosts if an old build keeps
-using the endpoint saved at pairing.
+If the pairing is still listed but the device is offline, check that both apps are running. Bring Android to the foreground and scan again. On Windows, check the system tray for Synra.
 
-## Pairing does not finish
+## A plugin cannot start
 
-Both devices must keep the same code visible until the receiver decides or the request ends.
-Check for refusal, cancellation, blocking and timeout. Forget stale local decisions only when
-you intend to pair again.
+Open its details under **Plugins**. Check for missing required permissions, a revoked publisher key or safe mode. Each device manages its own permissions. A change on one device leaves the other device’s grants alone.
 
-A code that flashes while the other host already shows paired is not normal completion.
-Use current builds on both sides and compare their logs.
+If the problem began after an update, check [platform support](/reference/platform-matrix) and [plugin management](/guide/plugins) to see whether the app supports the capabilities required by the new package.
 
-## Plugin permissions or pages
+## Startup and diagnostics
 
-- “No permissions required” with pending confirmation needs **Allow running**.
-- A listed capability still needs approval; approval does not enable a disabled plugin.
-- A receiving device may need the same plugin and a separate request confirmation.
-- Use Android's native return bar if a plugin page cannot navigate back.
-- If an overlay prevents further actions, reproduce from a fresh host and include the
-  detail → sync → console sequence in the report.
+A working Windows tray keeps the app running after the window closes. Use **Ctrl+Shift+Space** or the tray icon to bring it back. Choose **Quit Synra** to stop it. If the shortcut is unavailable, check **Windows integration** in Settings.
 
-## Updates and registry installs
+After repeated abnormal exits, safe mode pauses plugins. Disable the suspected plugin. Choose to restore plugins on the next launch, then exit and reopen Synra. Device pairing and receiving attachments remain available in safe mode.
 
-- A registry install needs a configured source. An empty list turns the feature off; it is not a failure.
-- **Check for updates** reports a version only while the configured registry still publishes that plugin.
-- An automatic update that asks for new permissions is never installed in the background; it waits for you.
-- A package signed with a key marked **Not reviewed** still needs a decision. Trust is per key, not per name.
-- A scheduled check is a courtesy request. No network, no registry and a removed package all look
-  the same from there, so the manual check is where a refusal is named.
-
-## Report a problem
-
-Include the host and plugin versions, OS or Android compatibility environment, operation steps,
-first error and both hosts' nearby logs. Avoid including file contents, tokens or signing keys.
-
-## Next
-
-- [Devices & Pairing](/guide/devices-and-pairing).
-- [Data Locations](/reference/paths).
-- [Platform Support](/reference/platform-matrix).
+On Windows open **Ctrl+4 → View events**. Search with Ctrl+F. The viewer keeps the last 512 events from this run. Include platform, build, plugin ID, steps and the first error in [an app report](https://github.com/synra-rs/synra/issues). Review exported data and remove sensitive content before sharing.

@@ -1,83 +1,48 @@
 ---
-title: Capabilities
+title: "Capabilities"
+description: "Match native SDK calls and receiver actions to their manifest capabilities."
 ---
 
 # Capabilities
 
-A capability names an operation and its scope. A manifest declaration, a user grant and a
-host implementation are three different conditions.
+Declare capabilities in `manifest.json`. The host compares the component's imports with those declarations and checks the local grant, scope and current context at runtime. [Install and enable](/guide/plugins) accepts all available declarations at once. Mark a capability optional when the plugin can run without it.
 
-## Grammar
+## Devices and events
 
-```text
-log:info
-device:list
-device:send:01900000-0000-7000-8000-000000000001
-storage:local:read
-network:fetch:api.example.com
-```
-
-| Constraint | Limit |
+| Capability | What it permits |
 | --- | --- |
-| Segments | At most 6 |
-| Total encoded length | At most 256 bytes |
-| Prefix segment length | At most 64 bytes |
-| Domain | One of the ten domains below |
+| `device:list` | Read paired, unblocked devices and current online status |
+| `device:send:<UUID>` or `device:send:*` | Send declared events to a particular device or allow any eligible target individually |
+| `event:subscribe:_synra.device.changed` | With `device:list` and `handles`, receive local invalidations and reread the list |
+| `event:emit:_plugin.@acme/notes.ready` | Emit the plugin's own declared local event |
+| `event:subscribe:_plugin.@acme/notes.*` | Receive matching events through `handles` and `on_event` |
 
-Qualifiers have domain-specific syntax, including device UUIDs, event names, network hosts and paths.
-A bare wildcard is not a capability.
+A send wildcard allows scoped calls to an individual peer. The native host does not expose a general broadcast facility. Check `device:list` and send access before asking for the remote plugin's status.
 
-## Domains
+## Text and files
 
-| Domain | Purpose | Example |
-| --- | --- | --- |
-| `log` | Logging | `log:info` |
-| `event` | Emission and reception | `event:emit:_plugin.@acme/notes.ready` |
-| `device` | Devices and sessions | `device:list` |
-| `storage` | Plugin storage | `storage:local:read` |
-| `network` | Host-mediated HTTP | `network:fetch:api.example.com` |
-| `fs` | Scoped filesystem access | `fs:read` |
-| `file` | Transfer authority | `file:transfer:send` |
-| `platform` | Native host operations | `platform:notify` |
-| `action` | Declared actions | `action:declare:debug` |
-| `ui` | UI capability declarations | `ui:page:settings` |
-
-The grammar can represent more operations than a particular host implements.
-
-## Patterns and concrete checks
-
-A granted pattern is matched against the concrete requested operation.
-`device:send:*` can cover a concrete device UUID; granting one UUID does not authorize every device.
-
-| Pattern | Meaning |
+| Capability | Native behavior |
 | --- | --- |
-| `*` | One complete segment |
-| `**` | Zero or more segments |
-| Domain-specific qualifier pattern | Parsed according to that qualifier's rules |
+| `platform:read-clipboard` | Android reads text once in a foreground button interaction |
+| `platform:write-clipboard` | Windows accepts text from a direct request. Android accepts a reply tied to a current gesture. |
+| `platform:paste-clipboard` | Windows can issue Ctrl+V after an approved write |
+| `platform:read-selection` | Request a foreground selection on Windows |
+| `platform:share-selection` | Return a selection directly. Browser Ctrl+C fallback also requires `platform:simulate-keys`. |
+| `file:transfer:send` | Send an approved file to its bound device or request cancellation |
+| `file:transfer:selection` | Together with send access, request one selected file from Windows Explorer for the direct peer |
+| `file:transfer:read` | Read state and byte counts for the plugin's own outgoing transfers |
 
-Do not use prefix strings as implicit wildcards. Keep network host, method, path and event
-patterns within the grammar accepted by the matching host and verify tool.
+The phone and computer need their own grants. File sending also checks the paired target and its send scope. A receiver capability such as `platform:paste-clipboard` authorizes a host behavior without adding a callable paste function.
 
-## Input-session authority
+## Input and local services
 
-| Side | Required checks |
+| Capability | Scope |
 | --- | --- |
-| Controller | `device:input`, concrete `device:send:<UUID>`, paired and unblocked target |
-| Receiver | Enabled and approved plugin, current grants, `platform:control-pointer`, current session consent |
+| `device:input` | Phone control session with a paired target and scoped device send access |
+| `platform:control-pointer` | Windows pointer receiver. An authorized connection starts without an additional session prompt. |
+| `platform:simulate-keys` | Supported shortcuts in the active Windows window |
+| `platform:open-url` | Open a validated HTTPS URL in the default browser |
+| `platform:open-path` | Request a registered application with local confirmation |
+| `storage:local:read`, `storage:local:write` | Read or write this plugin's private storage |
 
-The receiving capability is declared through WIT's receiver-capability metadata.
-It does not expose an ungated native function or let the sender approve the receiver.
-
-## Approval and enforcement
-
-Installation validates actual imports against declarations. Calls recheck current authority and
-scope. Permission changes can end ongoing work.
-A no-capability plugin still needs explicit approval to run.
-
-Use the narrowest necessary scope and explain why it is needed.
-An unsupported host reports refusal even when a permission has been granted.
-
-## Next
-
-- [The Manifest](/plugins/manifest).
-- [Error Codes](/reference/errors).
+See the [WIT declarations](https://github.com/synra-rs/synra-core/blob/main/wit/source/host.wit) and [native host mapping](https://github.com/synra-rs/synra/blob/main/crates/host/src/live/plugins/capabilities.rs). Unsupported capabilities can appear in the SDK. Handle [call failures](/reference/errors) even after `host::env_can` succeeds.

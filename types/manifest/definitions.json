@@ -33,7 +33,7 @@
     "properties": {
       "cap": {
         "type": "string",
-        "description": "A capability in `domain:resource:action` form. `*` matches one segment; `**` matches one or more."
+        "description": "A capability such as `device:list`, `device:send:*` or `file:transfer:send`. The domain determines which scopes are valid."
       },
       "optional": {
         "type": "boolean",
@@ -43,7 +43,7 @@
       "reason": {
         "type": "string",
         "maxLength": 256,
-        "description": "Why the plugin needs this. Shown to the user in the permission prompt."
+        "description": "Why the plugin needs this capability. The host shows the reason during review."
       }
     }
   },

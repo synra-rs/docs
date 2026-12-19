@@ -1,62 +1,36 @@
 ---
-title: Events
+title: "Plugin events"
+description: "Route native guest events and distinguish a queued message from a completed operation."
 ---
 
-# Events
+# Plugin events
 
-Distinguish host UI state events from plugin business events. Their names and delivery contracts differ.
+Declare outgoing event names and payloads in `events`. Use `handles` for incoming selectors, request the matching [capabilities](/reference/capabilities) and implement `on_event`. The host supplies event context. A button press enters `views::Guest::interact` separately.
 
-## Host UI events
+## Event names and routing
 
-The application's kernel-event bridge carries sequenced IPC events.
-
-| Event | Meaning |
+| Call or event | Contract |
 | --- | --- |
-| `deviceCardUpdated` / `deviceRemoved` | Device list changes |
-| `scanUpdated` | Scan state |
-| `pairingUpdated` | Pairing request and result |
-| `inputUpdated` | Current input-session state |
-| `intentUpdated` / `intentFinished` | Generic task state and result |
-| `transferUpdated` / `transferFinished` | Transfer state and result |
-| `pluginUpdated` / `pluginConsentRequested` | Plugin state and pending confirmation |
-| `pluginInstallProgress` / `pluginUpdateAvailable` / `pluginHealthChanged` | Installation, update and health |
-| `configUpdated` | Configuration snapshot |
-| `debugWire` / `logLine` / `notice` | Diagnostics and notices |
+| `host::event_emit` | Send a declared local event in your own namespace, such as `_plugin.@acme/notes.ready` |
+| `host::device_send` | Queue a declared event for a specific paired device. The target needs a running handler with a matching subscription. |
+| `_synra.device.changed` | Local hint with an empty object. Changes can coalesce. Reread `device_list`. |
+| `_synra.plugin.status.checked` | Private result for a plugin status query |
+| `_synra.action.completed` | Private completion of a host action, bound to the requesting instance |
 
-The application has one central subscriber and shared stores. Repeated sequence numbers are ignored;
-a gap requires a fresh authoritative snapshot. An old snapshot must not overwrite a newer event.
+Include the full scoped package ID after `_plugin.`. Event names are limited to 240 ASCII bytes. A plugin cannot publish under `_synra.` or another plugin's namespace.
 
-## Plugin event namespaces
+## Match a reply
 
-| Prefix | Owner |
-| --- | --- |
-| `_synra.` | Host-defined event catalogue |
-| `_plugin.<full-plugin-id>.` | The exact scoped plugin |
-| `synra.internal.` | In-process host events |
+If the sender needs confirmation, include the same request ID in the request and the reply.
 
-For example, `_plugin.@acme/notes.ready` belongs to `@acme/notes`.
-A plugin cannot emit another package's name or a host-reserved event.
+1. On the sender, generate a request ID and record the target, operation and local deadline before calling `device_send`.
+2. On the receiver, verify the envelope's `from`, `senderPluginId` and `event`, then validate `payload`. Keep the host action ticket separate from the original plugin request ID.
+3. Match the private completion to the ticket, peer and action. Reply to the original peer with the original plugin request ID. Reject stale, repeated or mismatched responses on the sender.
 
-## Catalogue and delivery
+A successful send means the local queue accepted the message. If the reply times out, the remote outcome is unknown. Check the target before retrying to avoid repeating the action.
 
-The protocol declares names including `_synra.device.changed`, `_synra.transfer.completed`,
-`_synra.plugin.capability-changed` and host lifecycle events.
-A declared name is not proof that every host publishes it in every workflow.
+## Check a peer before sync
 
-Use actual host subscriptions and supported selectors. Do not substitute IPC event names such as
-`pairingUpdated` for plugin event selectors.
+`host::device_plugin_status` returns a request ID. Match the private result to the same target and visible page. Possible states are `missing`, `awaitingConsent`, `disabled`, `permissionRequired` and `enabled`.
 
-## Headless and UI receivers
-
-Headless receivers declare `handles` and implement `on_event`.
-JavaScript pages subscribe through the injected client and must unsubscribe on exit.
-
-The host validates event ownership, declared payloads and current grants.
-Successful queueing does not mean a handler ran or a remote business action succeeded.
-Cross-device delivery additionally needs the relevant host route and receiving plugin state.
-
-## Next
-
-- [Writing the Logic](/plugins/authoring).
-- [Building a UI](/plugins/ui).
-- [Capabilities](/reference/capabilities).
+Only `missing` allows a new user action to return `ViewEffect::request_sync(ticket)`. That single-use ticket opens host confirmation. After cancellation check again. A timeout or error supplies no ticket.

@@ -1,50 +1,34 @@
 ---
-title: Platform Support
+title: "Platform support"
+description: "Compare the Windows GPUI host with the native Android Compose app."
 ---
 
-# Platform Support
+# Platform support
 
-Separate a build target, a host implementation and physical-device acceptance.
+The current [native app](https://github.com/synra-rs/synra) shares a Rust host across Windows and Android. The plugin supplies the interaction and can choose different controls for each role.
 
-## Application availability
+## Application builds
 
-| Platform | Current evidence |
+| Target | Current build |
 | --- | --- |
-| Windows | Desktop application built; WebView-based plugin hosting exercised |
-| Android ARM64 | APK built; native plugin Activity and return integration compiled |
-| Android compatibility environments | Require acceptance in the specific environment, including 卓易通 |
-| macOS and Linux | Desktop adapters exist; this workflow does not establish distributed application builds |
-| iOS | No installer or TestFlight distribution established by this workflow |
+| Windows x64 | Rust and GPUI, MSVC build, per-user NSIS installer |
+| Android | Kotlin and Jetpack Compose with UniFFI, API 24+, arm64-v8a and x86_64 |
+| Android compatibility layers | Check LAN access, clipboard, file providers and share targets inside the actual environment |
+| Other desktop and Apple targets | These instructions cover no distribution for macOS, Linux or iOS. Generated bindings alone do not provide an app. |
 
-A successful Android build does not prove every mobile system behavior.
-Keep the app in the foreground when using interactive cross-device features.
+## App features by platform
 
-## Native capabilities
+| Operation | Windows | Android |
+| --- | --- | --- |
+| Discover, pair, block | Device page | Home screen, foreground |
+| Install and sync | Local packages, configured sources, peer sync | System picker, package intents, peer sync |
+| Rename this device | Press Ctrl+4 to open Settings | Open local device settings |
+| Accept a synced package | Confirm on Home | Confirm under Plugins |
+| Native interface | GPUI controls | Jetpack Compose controls |
+| Background operation | A working tray can keep the host running | The OS can suspend the app. Keep interactive panels visible. |
 
-| Capability | Current boundary |
-| --- | --- |
-| Pointer-session receiver | Windows native backend; other receivers refuse unsupported control |
-| Desktop URL, path, notification and clipboard operations | Depend on the desktop adapter, installed tools and system policy |
-| Desktop command-based operations on mobile | Explicitly unsupported by the current command runner |
-| File transfer and plugin runtime | Shared core, with host integration and platform build requirements |
-| Background mobile reception | Subject to OS suspension; no always-on delivery guarantee |
+## Check before acting
 
-## Capability checks
+Use `host::env_host_kind()` for the desktop or mobile role. Use `host::env_can` to check a current grant. The selected peer, foreground window and platform adapter still need to be available at execution time.
 
-A plugin needs both a declared and approved capability, and an implementation on the current host.
-A paired device or an installed package does not create platform support.
-
-For pages, use `env.can`, `env.platformSupports` and `env.hostSupports` for their distinct questions.
-Handle an execution refusal even after a support check.
-
-## Unsupported operations
-
-An unsupported platform or API reports a structured refusal.
-Do not offer repeated retries as the only recovery for a missing implementation.
-Choose a supported receiving device or use another available plugin path.
-
-## Next
-
-- [Installation](/guide/installation).
-- [Capabilities](/reference/capabilities).
-- [Testing](/plugins/testing).
+See [testing](/plugins/testing) and [installation](/guide/installation).

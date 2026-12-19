@@ -17,7 +17,7 @@
   },
   "capabilities": {
     "type": "array",
-    "description": "Each requested permission has a cap field. Authorizing execution and granting individual permissions are separate decisions.",
+    "description": "Each entry names a capability. Installing and enabling a plugin grants all supported requests, including optional ones. The host checks access on every call.",
     "items": {
       "$ref": "#/$defs/capability"
     }

@@ -1,59 +1,33 @@
 ---
-title: Quick Start
+title: "Quick start"
+description: "Find, pair and check the connection between a Windows PC and an Android phone."
 ---
 
-# Quick Start
+# Quick start
 
-Start with two running hosts and one installed plugin. This guide covers the actual device and
-plugin workflow without assuming a built-in sharing or clipboard feature.
+Connect a Windows PC and an Android phone for the first time. [Install Synra](/guide/installation) on both devices. You can complete the setup without any plugins.
 
-## 1. Prepare both devices
+## 1. Identify your devices
 
-Run compatible builds on the same reachable local network. Keep mobile Synra in the foreground.
-See [Installation](/guide/installation) for the available workflow.
+Connect both devices to the same trusted local network. Open Synra and keep the phone on its Home screen. Traffic is unencrypted, so only connect devices you trust.
 
-## 2. Pair
+Check the device name on each screen. If two devices have the same name, press **Ctrl+4** on Windows or open local device settings on Android to rename one.
 
-1. Open **Devices**, scan and choose the other device.
-2. Start pairing. Both sides display the same six-digit code.
-3. Check the code. The initiator waits and can cancel; the receiver can accept, refuse or block.
-4. Accept on the receiver. Both sides show the completed pairing.
+## 2. Discover and pair
 
-::: tip Wait for the decision
-A discovered device or an established connection does not finish pairing.
-The receiver must explicitly accept the request.
-:::
+1. On Windows, press **Ctrl+2** to open **Devices** and choose **Scan for devices**.
+2. Find your phone under nearby devices, check its name and request pairing.
+3. Compare the six digits on both screens. Accept on the phone only if the codes match and you recognize the request from your PC.
 
-## 3. Install and approve a plugin
+If the phone is missing, [check the network and discovery settings](/guide/troubleshooting).
 
-Open **Plugins** and install a package or folder. Review its declared capabilities, approve the
-desired permissions and enable it. A plugin requesting no capabilities still needs explicit
-permission to run.
+## 3. Check the connection
 
-For a cross-device feature, install the matching plugin on both hosts, or use **Sync to devices**
-from the plugin's management actions. Check the receiving device's confirmation and permissions.
+Check the paired devices on the Windows **Devices** page and the Android Home screen. When both devices list each other as online, the connection is ready.
 
-## 4. Open the plugin
-
-Choose **Open** and follow the plugin's own page. Select a target explicitly.
-Some actions require a separate confirmation on the target even when devices are paired.
-
-| Plugin | What to try |
-| --- | --- |
-| Starter | Inspect host information and select a paired computer |
-| Touchpad | Connect from the phone, allow the session on Windows, then move or tap the touch surface |
-
-Return using the host's native bar or system Back on Android, or close the plugin window on desktop.
-
-## If something does not work
-
-Check these in order: the device is online, the plugin exists on the required hosts, its permissions
-are approved, it is enabled, and any current request has been accepted.
-
-See [Troubleshooting](/guide/troubleshooting) for discovery logs and connection failures.
+A pairing means Synra remembers the device. If it goes offline, check that both apps are running on the same network before removing the pairing.
 
 ## Next
 
-- [Devices & Pairing](/guide/devices-and-pairing).
-- [Plugin management](/guide/plugins).
-- [Tasks & Transfers](/guide/transfers).
+- See [Devices and pairing](/guide/devices-and-pairing) to find, block or remove a device.
+- To extend Synra, learn how to [install, authorize and sync plugins](/guide/plugins).

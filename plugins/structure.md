@@ -1,5 +1,6 @@
 ---
 title: Project Structure
+description: Find guest entry points, native views and package files in a Rust plugin.
 ---
 
 # Project Structure
@@ -8,6 +9,8 @@ title: Project Structure
 
 ```text
 hello-synra/
+├─ .gitignore
+├─ README.md
 ├─ Cargo.toml
 ├─ Cargo.lock
 ├─ rust-toolchain.toml
@@ -21,6 +24,14 @@ The `native` template generates a standalone Rust workspace. Cargo creates the l
 first build. The toolchain file selects the compiler and Wasm target.
 `src/lib.rs` implements the plugin entry points and exports the component. `src/view.rs`
 owns the page state and interactions. The `headless` template omits that module.
+
+## Separate views from event handling
+
+An enabled plugin can handle permitted background events even after the user closes its panel. For two-device communication, keep the event handler independent of the page.
+
+- Keep inputs, device selection and interaction state for the current page in `view.rs`.
+- Check event sources and payloads in `on_event`. Move this logic to `events.rs` as it grows.
+- Isolate reply matching in a function and test timeouts, duplicates and unexpected peers.
 
 ## Package layout
 

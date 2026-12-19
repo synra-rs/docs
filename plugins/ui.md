@@ -1,11 +1,11 @@
 ---
 title: Building a UI
+description: Render native controls in GPUI and Compose, handle gestures, accept files and schedule refreshes.
 ---
 
 # Building a UI
 
-Return a tree of controls from the Wasm component. The desktop app maps the tree to its own
-native widgets. Your plugin needs only the Rust SDK.
+Return a tree of controls from the Wasm component. Windows renders the tree with GPUI and Android uses Jetpack Compose. The host controls focus, appearance, spacing and system pickers. Your plugin needs only the Rust SDK.
 
 ## Declare the page
 
@@ -107,6 +107,31 @@ Check `event.input` in `interact`. Buttons use `ViewInput::Press` and files use
 The plugin receives text only when the user submits. Check the target and grants separately
 before sending to a device. Rebuild the Wasm component after updating the SDK.
 
+## Files and the Android share sheet
+
+Declare `selectFile` on the relevant role. Add `pickFile` to your bindings and return
+`ViewNode::select_file(23, peer.id, "pickFile")`. Only show the control after selecting an
+online paired target. The host supplies the localized label and owns the confirmation.
+
+Validate the node, binding, view and peer, then consume `ViewInput::Attachment(handle)`
+in that interaction. See [sending a file](/plugins/authoring#transfer-a-file).
+
+Android can route shared files to the same control. The current host looks for an active
+view declaring `platform:read-clipboard` and `file:transfer:selection`, with
+`file:transfer:send` granted. The home shortcut requires exactly one eligible plugin.
+The open panel needs a single file control for the selected device. Only request permissions
+your feature actually uses. Android content URIs remain in the host.
+
+## Touch and clipboard interactions
+
+To capture gestures, declare `gestureSurface` on mobile. Use `ViewNode::gesture_surface` with a
+target and a limit of one or two contacts. Export `synra_plugin_sdk::export!(Plugin, views, gestures)`.
+The host controls capture. End the session when focus is lost.
+
+Read the Android clipboard during a foreground button press. A response may write once,
+from the peer contacted by that gesture, within 40 seconds and while the page remains current.
+Discard pending requests when the page closes or the target changes.
+
 ## Wait for a device reply
 
 Use `host::env_request_id()` for each new operation. Record the expected peer, ID and
@@ -135,7 +160,7 @@ For a plugin with two roles, select the role from `host::env_host_kind()`. Map b
 actions using the receiving host's `platform` from the activation JSON. Reject unknown
 platforms and check both availability and grants before execution.
 
-## Ask for permission
+## Check permissions and request sync
 
 Use `host::env_can("device:list")` before reading devices. Show separate states for denied
 access, an empty list and a failed call. The host checks current grants at call time.

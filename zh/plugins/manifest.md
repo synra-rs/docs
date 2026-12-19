@@ -1,5 +1,6 @@
 ---
 title: Manifest
+description: 声明 Wasm 组件、原生控件、事件范围和可选权限。
 ---
 
 # Manifest
@@ -25,7 +26,7 @@ title: Manifest
 }
 ```
 
-用户需要明确允许运行。即使拒绝设备读取，计数按钮仍然可用。
+安装并启用时会授予本机支持的权限，包括可选权限。
 
 ## 运行文件
 
@@ -34,7 +35,7 @@ title: Manifest
 
 页面必须声明整数 `view.protocol: 1`。即使 WIT 版本匹配，缺少页面协议版本或版本未知也会导致清单校验失败。
 请在 [`view.components`](./ui.md) 中按宿主角色声明扩展控件。声明不会授予操作权限。
-原生桌面端拒绝包含 Web 页面的插件包。
+原生插件包使用单个组件，宿主拒绝独立的 HTML 页面包。
 
 ## 能力
 
@@ -44,13 +45,15 @@ title: Manifest
 可选功能按需要使用 `optional: true`，并处理拒绝。
 声明能力不表示当前宿主或平台已经实现它。
 
+例如，在上面的示例中，`device:list` 只用于显示设备列表。用户未授权时，页面仍能计数。其他能力与适用范围见[能力参考](/zh/reference/capabilities)。
+
 ## 动作与事件
 
 `actions` 声明可调用动作，`events` 声明发出事件的模式，`handles` 声明接收选择器。
 插件事件名称包含完整 scoped id：
 `_plugin.@your-scope/hello-synra.ready`。
 
-Verify 检查实际组件 ABI 和导入，不能证明所有动作分支及事件模式都实现正确；
+Verify 检查实际组件 ABI 和导入，不能证明所有动作分支及事件模式都实现正确。
 仍需在真实宿主调用验证。
 
 ## Schema 与版本对齐

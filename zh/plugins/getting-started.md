@@ -1,18 +1,19 @@
 ---
-title: 第一个插件
+title: "第一个插件"
+description: "用 Rust 构建带原生界面的计数器，校验 Wasm 导入，测试可选设备权限。"
 ---
 
 # 第一个插件
 
-用 Rust 构建组件，在原生桌面应用中安装，分别体验拒绝和授予设备权限后的行为。
+先做一个本地计数器。它显示宿主角色、语言、主题和设备权限。只要有一台运行[桌面应用](/zh/guide/installation)的电脑就能试用。
 
 ## 准备工具链
 
-使用 Rustup 安装开发工具和 Wasm 编译目标。
+准备 Rustup 和本机链接器。作者 CLI 应与[当前应用的 Core 版本](https://github.com/synra-rs/synra/blob/main/scripts/native-revisions.ps1)配套。
 
 ```sh
 rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
-cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev d5b620937b511ee54af12a5117c8e1c3cd8e328a --locked
+cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev 2648add90345bdb263a8560f310f934f521b3501 --locked
 ```
 
 ## 创建项目
@@ -24,10 +25,10 @@ cd hello-synra
 
 | 模板 | 生成内容 |
 | --- | --- |
-| `headless`（默认） | 不申请权限的后台组件 |
-| `native` | 有状态的组件、宿主渲染的页面和可选设备权限 |
+| `native` | 有状态的 Wasm 组件，带计数器、宿主渲染页面和可选设备权限 |
+| `headless`（默认） | 没有页面、不请求权限的后台组件 |
 
-生成的项目拥有独立工作区，已指定工具链与 SDK 修订。对外分享前，请在 `manifest.json` 中填写自己的发布者 ID。
+CLI 会生成独立 Rust 工作区，固定工具链和 SDK 版本。本示例可直接沿用生成的依赖。分发自己的插件前，请使用自己的作用域和发布者 ID。
 
 ## 构建与校验
 
@@ -38,21 +39,15 @@ synra-plugin verify --dir dist
 synra-plugin pack --dir dist --out plugin.synra
 ```
 
-CLI 将 Cargo 输出转换成组件，检查导入，最后写入 `dist/`。建议提交 `Cargo.lock`，便于其他开发者复现依赖版本。
+请提交生成的 `Cargo.lock`。CLI 将编译产物转换为 Wasm 组件，核对清单和导入，在 `dist/` 中准备包文件。最后一条命令在项目根目录生成 `plugin.synra`。
 
-::: tip 本地安装
-桌面应用使用 `.synra` 安装包。默认的 `.tgz` 格式用于注册表。
-:::
+## 在原生应用中试用
 
-## 安装并打开
-
-在 Synra 的**插件**页选择 `plugin.synra` 并审核。示例没有签名，请只安装自己构建的包。
-
-先不勾选 `device:list`，允许运行、启用并打开插件。点击增加一次，再刷新页面。计数应保持不变，页面不显示设备名。
-停用插件后授予 `device:list`，重新启用并打开页面，就能看到配对设备。
+1. 按 **Ctrl+3**，选择 `plugin.synra` 并核对安装信息。示例未签名，请只使用可信构建。
+2. 点「安装并启用」，再点「打开插件」。默认授予可用的 `device:list` 权限。没有已配对设备时列表可以为空。
+3. 点一次「增加一次」，刷新后确认计数仍为 1。关闭页面会结束本次会话。
+4. 停用插件，取消可选的 `device:list` 权限后重新启用。再次打开页面时应提示未授权，计数器仍可用。
 
 ## 下一步
 
-- [目录结构](/zh/plugins/structure)。
-- [编写逻辑](/zh/plugins/authoring)。
-- [编写界面](/zh/plugins/ui)。
+继续了解[目录结构](/zh/plugins/structure)、[清单](/zh/plugins/manifest)和[原生界面](/zh/plugins/ui)。想对照完整项目，可以参考 [Starter 源码](https://github.com/synra-rs/synra-plugin-starter)。

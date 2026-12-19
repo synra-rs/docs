@@ -1,56 +1,46 @@
 ---
-title: Data Locations
+title: "Data locations"
+description: "Locate the native profile, installed plugins and received files on Windows and Android."
 ---
 
-# Data Locations
+# Data locations
 
-The application chooses platform data and cache roots. The CLI/daemon can use their own configured
-directory; do not assume a separately running daemon shares the application's state.
+Each profile owns its device identity, pairings, plugin permissions and settings. Check which profile the app opened before assuming data was lost.
 
-## Find the right profile
+## Windows
 
-The application uses Tauri's application data and cache directories for identifier `com.synra.app`.
-Android uses application-private storage. Isolated development profiles use different identifiers
-and therefore different roots.
-
-For CLI/daemon work, use the configured data directory consistently, including any `SYNRA_DATA_DIR`
-override. Consult that binary's help for supported flags rather than passing daemon flags to the GUI.
-
-## Data layout
-
-| Relative path | Contents |
+| Location | Contents |
 | --- | --- |
-| `kernel.db` | SQLite devices, plugin state, configuration and task records |
-| `config.json` | Bootstrap configuration |
-| `plugins/` | Installed plugin artifacts |
-| `plugin-data/` | Separate per-plugin data sandboxes |
-| `inbox/` | Received files and packages |
-| `logs/` | Host log files |
-| `logs/crash/` | Crash records |
+| `%LOCALAPPDATA%\Programs\Synra` | Current-user installation and uninstaller |
+| `%LOCALAPPDATA%\SynraNative` | Default live profile |
+| `--profile <directory>` | A separate profile selected for this launch |
 
-A version update replaces artifacts without requiring plugin-data deletion.
-Pairing records are database state; current pairing does not depend on a shared encryption secret.
+Use an existing preview profile only if you know its path. In PowerShell, substitute your actual directory for the example. A new directory creates a separate device identity.
 
-## Cache layout
+```powershell
+& "$env:LOCALAPPDATA\Programs\Synra\synra-desktop.exe" --profile "D:\SynraProfiles\test"
+```
 
-| Relative path | Contents |
+### Inside the profile
+
+| Relative path | Purpose |
 | --- | --- |
-| `wasm/` | Compiled component cache |
-| `catalog/` | Registry response cache |
-| `diagnostics/` | Exported diagnostic bundles |
+| `kernel.db` | SQLite state including pairings, plugin records and preferences |
+| `native-profile.lock` | Native profile marker and exclusive lock |
+| `native-session.json` | Desktop startup and abnormal exit tracking |
+| `plugins/` | Installed manifests, components and associated package files |
+| `inbox/received-<request-id>/file-<name>` | Verified attachment in a separate directory for each request |
 
-Logs are under the data root, not the cache root. A diagnostic export is an explicit artifact;
-inspect what it contains before sharing it.
+A second launch for the same profile wakes its window. Windows login startup uses the default profile. The app refuses an existing database without its native marker. Avoid fabricating a lock file or reusing an unrelated database.
+
+## Android
+
+The app keeps the profile in `noBackupFilesDir/profile` in private storage. The preview ID is `com.synra.app.nativepreview`. The release ID is `com.synra.app`. They use separate storage.
+
+Use **文件收件箱 → 已保存** to export a copy to system storage. Recent transfer history ends with the process. Saved files remain available after a restart. Export files you need before clearing data or uninstalling.
 
 ## Backup and removal
 
-Quit the host before copying or removing a profile. Back up the data root when preserving settings,
-device relationships and plugin data. Deleting it removes that local state and requires setup again.
+Exit Synra completely, including the tray process, before copying the Windows profile. Preserve the entire directory and protect the backup. Running the same identity on two devices can confuse pairing. The Windows uninstaller leaves the profile in place.
 
-Do not remove a directory merely because it is named like an old cache.
-A relative path is meaningful only together with the host profile that owns it.
-
-## Next
-
-- [Plugin management](/guide/plugins).
-- [Troubleshooting](/guide/troubleshooting).
+[Plugin removal](/guide/plugins) deletes that plugin's local data. Review diagnostic exports before sending them to anyone.

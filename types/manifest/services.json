@@ -87,7 +87,7 @@
   },
   "handles": {
     "type": "array",
-    "description": "Events this plugin wants to receive. An event that is not listed here is never delivered. Entries may name a built-in event or this plugin's own namespace; the host validates supported patterns.",
+    "description": "Subscriptions for routed events. The host checks selectors and grants. Private replies to host calls go directly to the requesting instance.",
     "items": {
       "type": "object",
       "additionalProperties": false,

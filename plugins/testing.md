@@ -1,5 +1,6 @@
 ---
 title: Testing
+description: Test the Wasm component, native panel, paired hosts and real operating system effects.
 ---
 
 # Testing
@@ -30,15 +31,14 @@ from an error. Exercise duplicate clicks and stale page IDs in a real component 
 Test the counter with and without `device:list`. Refresh after clicking and verify the
 counter increments only once. Reopening starts a new session.
 
-The SDK's real host imports require a component host; a native unit test is not a substitute for them.
+Run the built component in a host to exercise SDK imports.
 
 ## Host integration
 
-Install the actual package, explicitly approve it, enable it, open its page and invoke its actions.
+Install and enable the actual package in one step. Open its page and invoke its actions.
 Check identity, scoped grants and rejection paths through the desktop host and real Wasm.
 
-For a two-device feature, drive both endpoints. Confirm that declining or cancelling prevents effects,
-and that stopping or revoking permission releases ongoing work.
+Check both devices when testing communication. Confirm the receiver handles an event from a paired peer, then test an offline device, a disabled plugin and a revoked grant separately. Verify that the sender distinguishes a queued message, a reply and a timeout.
 
 ## Physical device acceptance
 

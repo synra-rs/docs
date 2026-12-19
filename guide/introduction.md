@@ -1,50 +1,30 @@
 ---
-title: What is Synra
+title: "What is Synra?"
+description: "Synra is a platform for connecting devices. It handles discovery, pairing and communication so plugins can define how devices work together."
 ---
 
-# What is Synra
+# What is Synra?
 
-Synra connects devices through plugins. The application manages devices, permissions and tasks;
-plugins provide the pages and logic for specific features.
+**Synra connects your devices. Plugins define what they do together.**
 
-## What you can do
+## How Synra connects devices
 
-- Discover and pair devices on a local network.
-- Install from a directory or a configured registry, approve, enable, update and synchronize plugins.
-- Open a plugin page and choose the device it should work with.
-- Review requests, task results and diagnostic logs.
+Open Synra on two devices on the same local network. Find the other device and compare the pairing codes. Synra saves the pairing, manages the connection and shows whether the other device is online. You can do all of this without installing a plugin.
 
-For example, the Touchpad plugin lets a phone control a Windows pointer after the computer
-approves the current session. Starter demonstrates local diagnostics and explicit target selection.
+Once installed, a plugin can request the list of paired devices and send a message to a specific device. Synra handles communication and checks permissions on each end.
 
-## How the pieces fit
+## Extend Synra with plugins
 
-| Part | Responsibility |
-| --- | --- |
-| Application | Device and plugin management, confirmation dialogs, settings and page hosting |
-| Rust kernel | Discovery, pairing, connections, tasks, transfer and plugin execution rules |
-| JS libraries | Client and protocol types, test tools and shared theme |
-| Plugins | Feature-specific pages and logic using declared host capabilities |
+Open **Plugins** to install, enable or disable plugins. Plugins share the same device pairings, but each has its own permissions and private data.
 
-Both devices are hosts, but native capabilities differ by platform. See
-[Platform Support](/reference/platform-matrix) before choosing a receiving device.
+When a plugin needs to run on both devices, [sync the package](/guide/plugins) to the other device. The receiving app grants access based on local capabilities. Settings and private data stay on the original device.
 
-## Current boundaries
-
-Synra is a development project. Windows and Android ARM64 builds are available in the development
-workflow; this documentation does not imply a published store listing or a release for every OS.
-Sharing, clipboard workflows and remote actions depend on the installed plugin and implemented host API.
-
-::: warning Use a trusted local network
-Device traffic currently uses plain TCP. A pairing code helps people confirm the intended request;
-it does not encrypt traffic or provide cryptographic device authentication.
+::: warning Use a trusted LAN
+The current TCP connection carries data in plaintext. Comparing the pairing code helps you check a request, but it cannot authenticate a device cryptographically. Avoid sending sensitive data.
 :::
 
-The kernel does not require a cloud account. Plugins can contact external services only through
-the host capabilities they request and receive.
+## How plugins work
 
-## Next
+A Rust host on each device checks the plugin's permissions before performing an action. A sandboxed Wasm component describes the controls and handles interactions. Windows renders the panel with GPUI and Android uses Jetpack Compose.
 
-- [Install a compatible build](/guide/installation).
-- [Pair devices and open a plugin](/guide/quick-start).
-- [Write a plugin](/plugins/getting-started).
+Start with [installation](/guide/installation), check the [platform matrix](/reference/platform-matrix) or [build your first plugin](/plugins/getting-started).

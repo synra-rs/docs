@@ -1,63 +1,75 @@
 ---
-title: 安装
+title: "安装"
+description: "在 Windows 和 Android 安装 Synra 应用，按需选择插件或从源码构建。"
 ---
 
 # 安装
 
-每台参与协作的设备都需要运行匹配的 Synra 构建。保持宿主与插件版本一致，
-尤其是在插件新增能力时。
+在每台设备上安装应用后即可配对。需要具体功能时，再选择相应的插件包。请使用来源可信、版本配套的构建。[原生应用仓库](https://github.com/synra-rs/synra)的 [native-revisions.ps1](https://github.com/synra-rs/synra/blob/main/scripts/native-revisions.ps1) 记录了配套的 Core 与插件版本。
 
-## 桌面端
+| 文件 | 用途 |
+| --- | --- |
+| `Synra-0.1.0-windows-x64-setup.exe` | 在 Windows x64 电脑上运行 |
+| Android APK | 安装到 arm64-v8a 手机或 x86_64 模拟器 |
+| `.synra` 插件包（按需安装） | 在「插件」页导入，双端插件可同步到另一台设备 |
 
-使用项目提供的 Windows 构建，或从源码构建应用。
-仓库的[开发指南](https://github.com/synra-rs/synra-app/blob/main/CONTRIBUTING.md)列出了 Rust、Node 和 Tauri 环境要求。
+## Windows
 
-本文不提供已经上线的 winget、Homebrew、AUR 或安装脚本渠道。
-实际分发文件以[应用仓库](https://github.com/synra-rs/synra-app)及项目交付为准。
+1. 核对安装包来源。本地构建可能显示「未知发布者」。使用当前 Windows 账号运行安装程序。
+2. 从开始菜单打开 Synra，允许应用在可信的专用网络通信。安装器不会添加防火墙规则或设置开机启动。
+3. 按 **Ctrl+4** 进入设置，修改设备名称、语言或外观。在「系统入口」中查看托盘和登录启动选项。
 
-::: tip 保持接收端运行
-关闭桌面窗口与退出应用是不同操作。接收设备需要宿主进程持续运行，并能访问网络。
+安装器会检查所需的系统库。缺少 `VCRUNTIME140.dll` 时，安装或修复 Microsoft Visual C++ x64 运行库。缺少 `icuuc.dll` 时，更新或修复 Windows。
+
+::: tip 从预览启动脚本切换
+安装版默认使用 `%LOCALAPPDATA%\SynraNative`。带 `--profile` 的启动脚本可能使用另一份身份和资料。重新配对前先核对[数据位置](/zh/reference/paths)。
 :::
 
-## 移动端
+### 桌面端快捷入口
 
-### Android
+| 快捷键 | 操作 |
+| --- | --- |
+| Ctrl+1 / Ctrl+2 | 首页与设备 |
+| Ctrl+3 / Ctrl+4 | 插件与设置 |
+| Ctrl+K | 搜索本机的设备、插件与设置 |
+| Ctrl+Shift+Space | 系统快捷键可用时唤醒主窗 |
 
-安装项目开发交付中的 Android ARM64 APK。核对设备支持的 ABI，
-更新时保持签名身份一致。卓易通等 Android 兼容环境需要在对应设备上验收。
+安装器会在 `synra` 协议空闲时注册入口。打开 `synra://share?text=Hello+Synra` 这样的链接后，
+可在本机查看或复制文字。链接不会自动给其他设备发送内容。启动方可能记录链接，请勿在其中放入秘密。
 
-插件页面具有原生返回栏和系统返回。检查发现、配对与交互式插件时，请保持应用在前台。
+## Android
 
-### 其他移动系统
+最低支持 Android API 24。预览包使用 `com.synra.app.nativepreview`。保留资料需要使用相同应用 ID 和签名密钥覆盖安装。Release 构建使用 `com.synra.app`，未签名产物需先签名才能安装。
 
-当前流程不代表已有 iOS 安装包或 TestFlight 分发。
-共享内核和源码中的平台类型，不能证明对应移动端已经可用。
+首次打开后，按提示允许访问局域网。发现设备和传输时，请保持应用在前台。在卓易通等兼容环境中，可从系统文件管理器打开 APK，另行检查系统分享面板是否可用。
 
-## 命令行工具
+## 从源码构建
 
-Rust workspace 当前从源码使用，包含独立于图形应用的 CLI、daemon 和插件作者工具：
+准备 PowerShell 7、Rustup、MSVC C++ 工具和 Windows SDK。在一个空的父目录中执行以下命令，将两个工作区放在同级目录。
 
-```sh
-cargo run --locked -p synra-cli -- --help
-cargo run --locked -p synra-daemon -- --help
-cargo run --locked -p synra-plugin-cli -- --help
+```powershell
+git clone https://github.com/synra-rs/synra.git
+git clone https://github.com/synra-rs/synra-core.git
+Set-Location synra
+$pins = ./scripts/native-revisions.ps1
+git -C ../synra-core checkout --detach $pins.core
+cargo run --locked -p synra-desktop
 ```
 
-在内核仓库运行这些命令。CLI 通过同一数据目录连接 daemon；
-图形应用在自己的进程内承载状态。
+### Windows 安装包
 
-## 网络与系统访问
+退出应用后再打包。按[打包说明](https://github.com/synra-rs/synra/tree/main/packaging/windows)配置 `fxc`、`rc`、`dumpbin` 和 NSIS 3。安装包输出到 `target/windows/`。
 
-| 要求 | 原因 |
-| --- | --- |
-| 可互通的同一局域网 | 设备发现和连接 |
-| 防火墙允许 Synra | UDP 发现与公告中的 TCP 监听端口 |
-| 接收端运行 | 请求需要宿主监听 |
-| 原生能力受支持 | 插件授权不会创造系统实现 |
+```powershell
+cargo fetch --locked --target x86_64-pc-windows-msvc
+./scripts/windows-package.ps1 -TestInstall
+```
 
-移动系统挂起应用时，不应期待自动完成交付。回到前台后，先检查当前任务状态再重试。
+### Android 预览包
 
-## 下一步
+按 [Android 构建指南](https://github.com/synra-rs/synra/tree/main/android)配置 JDK 21、Android SDK 和 NDK。在同一个 `synra` 目录运行，输出为 `android/app/build/outputs/apk/debug/app-debug.apk`。
 
-- [快速上手](/zh/guide/quick-start)。
-- [故障排查](/zh/guide/troubleshooting)。
+```powershell
+rustup toolchain install 1.99.1 --profile minimal --target aarch64-linux-android,x86_64-linux-android
+./scripts/android.ps1
+```

@@ -1,59 +1,41 @@
 ---
-title: Devices & Pairing
+title: "Devices and pairing"
+description: "Find a nearby device, compare the pairing code and manage local device records."
 ---
 
-# Devices & Pairing
+# Devices and pairing
 
-Device visibility, pairing and current reachability are separate facts.
+Connect both devices to the same trusted local network. Start Synra in live mode and keep the phone awake. You can pair before installing any plugin.
 
-## Device states
+## Find the right device
 
-| State | Meaning |
+On Windows press **Ctrl+2**. On Android use the home screen. Start a scan to speed up discovery for a short time. Cancelling the scan leaves background discovery and saved records intact.
+
+| Group | Meaning |
 | --- | --- |
-| Nearby | A recent discovery announcement exists; pairing may still be needed |
-| Paired | The pairing workflow recorded the accepted relationship |
-| Online | Recent discovery or a live session indicates current reachability |
-| Blocked | Local policy refuses the device, including further connections |
+| Paired | The local device remembers the relationship. Check that the peer is online before sending. |
+| Nearby | Recently discovered and available for a pairing request. |
+| Seen | Known but no longer visible. Scan again to refresh the address. |
+| Blocked | New pairing requests are refused until you unblock the device. |
 
-An offline paired device remains paired. A stored address alone does not make it online.
+Search by name or ID. To rename your device, use **Ctrl+4** on Windows or **本机设置** on Android. The name is limited to 64 UTF-8 bytes. The ID and existing pairings stay the same.
 
-## Pairing step by step
+## Compare the code
 
-1. A starts pairing with B.
-2. A displays a six-digit code and waits. B displays the same code and the requesting name.
-3. A can cancel. B can accept, refuse or block.
-4. Only acceptance advances the pairing and saves the relationship.
-5. Both hosts report the result. A refused or cancelled request grants no usable pairing.
+1. Select the nearby device and request pairing. Leave the six-digit code visible.
+2. On the receiving device check the name and compare all six digits. Decline an unexpected request or a mismatched code. The sender can also cancel.
+3. Accept the matching request, then check the paired list on **both** devices. A paired peer can go offline without losing the pairing.
 
-The prompt is application-wide, so the receiver can answer while another page is open.
-If the code disappears before a decision or the two hosts disagree, update both hosts and retry.
-
-::: warning What the code proves
-The code is a human check for the current request. Current plain-TCP pairing does not exchange a
-shared encryption secret and does not authenticate a peer cryptographically.
+::: warning Verify who is asking
+The code helps you compare the request in front of you. Traffic is unencrypted and the device ID alone cannot prove identity. Pair only with devices you trust.
 :::
 
-## Forgetting and blocking
+## Device links
 
-**Forget** removes the local saved relationship or block decision. A later connection needs a new pairing.
-Blocking refuses the current request and subsequent connections; it does not grant a paired state.
+Copy your device link in Settings. Opening `synra://device?id=<UUID>` on the other device helps locate the matching record. Choose the scan option if the peer is missing. If an app blocks custom links, paste the UUID into device search. Opening a link never pairs or unblocks a device.
 
-Review the device's details before removing a decision. The other device's saved state may need to
-be reviewed too; do not assume a local deletion remotely resets its database.
+## Unpair or block
 
-## Offline devices
+Unpairing interrupts transfers to that device and removes the local relationship. Clear the record on the peer too before pairing again. Unblocking allows new requests and leaves the device unpaired.
 
-Discovery records expire when a device stops announcing, and an offline announcement also updates
-the interface. When it reappears, the host uses its current advertised endpoint.
-A changed address or restarted application does not by itself require re-pairing.
-
-## Pairing and plugin permissions
-
-Pairing does not install a plugin, approve its capabilities or accept every future operation.
-Each plugin still needs the relevant installation, approval and enabled state; session-based
-control asks the target separately.
-
-## Next
-
-- [Plugins](/guide/plugins).
-- [Troubleshooting](/guide/troubleshooting).
+See [plugin permissions](/guide/plugins) and [discovery troubleshooting](/guide/troubleshooting).

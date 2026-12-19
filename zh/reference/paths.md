@@ -1,55 +1,46 @@
 ---
-title: 数据位置
+title: "数据位置"
+description: "查找 Windows 和 Android 原生资料、已安装插件和接收文件。"
 ---
 
 # 数据位置
 
-应用选择平台的数据和缓存根目录，CLI/daemon 可以使用自己配置的目录。
-不要假定另行运行的 daemon 与应用共享状态。
+每份资料拥有独立的设备身份、配对关系、插件权限和设置。看不到原有设备或插件时，先确认应用打开了哪份资料。
 
-## 确认当前配置目录
+## Windows
 
-应用使用 Tauri 为标识符 `com.synra.app` 提供的数据与缓存目录。
-Android 使用应用私有存储，隔离的开发配置使用不同标识符，因此根目录也不同。
-
-使用 CLI/daemon 时，始终保持数据目录一致，包括 `SYNRA_DATA_DIR` 覆盖。
-准确参数以对应二进制帮助为准，不要把 daemon 参数直接传给 GUI。
-
-## 数据布局
-
-| 相对路径 | 内容 |
+| 路径 | 内容 |
 | --- | --- |
-| `kernel.db` | SQLite 设备、插件状态、配置和任务记录 |
-| `config.json` | 启动配置 |
-| `plugins/` | 已安装插件文件 |
-| `plugin-data/` | 独立的各插件数据沙箱 |
-| `inbox/` | 接收文件与包 |
-| `logs/` | 宿主日志文件 |
-| `logs/crash/` | 崩溃记录 |
+| `%LOCALAPPDATA%\Programs\Synra` | 当前用户的程序与卸载器 |
+| `%LOCALAPPDATA%\SynraNative` | 实时模式默认资料目录 |
+| `--profile <目录>` | 此次启动显式指定的独立资料目录 |
 
-版本更新替换插件文件，无需删除 plugin-data。
-配对记录保存在数据库中，当前配对不依赖共享加密密钥。
+如果曾用预览脚本启动，请先确认脚本中的路径。在 PowerShell 中把示例目录换成实际路径。使用新目录会创建另一份设备身份。
 
-## 缓存布局
+```powershell
+& "$env:LOCALAPPDATA\Programs\Synra\synra-desktop.exe" --profile "D:\SynraProfiles\test"
+```
 
-| 相对路径 | 内容 |
+### 资料目录内
+
+| 相对路径 | 用途 |
 | --- | --- |
-| `wasm/` | 组件编译缓存 |
-| `catalog/` | 注册表响应缓存 |
-| `diagnostics/` | 导出的诊断包 |
+| `kernel.db` | SQLite 数据库，包含配对、插件记录与偏好设置 |
+| `native-profile.lock` | 原生资料标记与独占锁 |
+| `native-session.json` | 桌面启动与异常退出记录 |
+| `plugins/` | 已安装的清单、组件和相关包文件 |
+| `inbox/received-<请求编号>/file-<文件名>` | 校验后保存的附件，每个请求使用独立目录 |
 
-日志位于数据根目录，不在缓存根目录。诊断导出是明确的文件产物，
-分享前请核对实际内容。
+同一份资料再次启动会唤醒已有窗口。登录启动使用默认资料。已有数据库缺少原生资料标记时，宿主会拒绝启动。请勿手动伪造锁文件或混用其他数据库。
+
+## Android
+
+资料位于应用私有存储的 `noBackupFilesDir/profile`。预览版 ID 是 `com.synra.app.nativepreview`，Release 版是 `com.synra.app`，两者使用独立资料。
+
+请在「文件收件箱 → 已保存」中另存文件到系统存储。进程结束后，本次传输记录会清空，已保存文件仍可在重启后查看。清除应用数据或卸载前请先另存。
 
 ## 备份与移除
 
-复制或移除配置目录前退出宿主。
-保留设置、设备关系和插件数据时，备份数据根目录；删除后会丢失这些本机状态，需要重新配置。
+备份 Windows 资料前，请完全退出 Synra，包括托盘进程。完整复制资料目录并妥善保管，不要让两台设备使用同一份身份。Windows 卸载器会保留资料目录。
 
-不要只凭目录名像旧缓存就删除。
-相对路径只有结合所属宿主配置才有明确含义。
-
-## 下一步
-
-- [插件管理](/zh/guide/plugins)。
-- [故障排查](/zh/guide/troubleshooting)。
+[卸载插件](/zh/guide/plugins)会删除该插件的本地数据。导出诊断信息后，请先检查再分享。

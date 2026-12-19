@@ -1,57 +1,38 @@
 ---
-title: FAQ
+title: "Plugin FAQ"
+description: "Choose a plugin template, understand one-step grants and debug device-specific features."
 ---
 
-# FAQ
+# Plugin FAQ
 
-## Does every plugin need Rust?
+## Where does the UI run?
 
-Both templates use Rust to build a Wasm component. A native page lives in that component.
-The host supplies the widgets.
+The `native` template returns a control tree from Rust/Wasm. GPUI and Compose render it with the host theme. No JavaScript client, HTML archive or embedded browser is required. Use `headless` if you need no panel.
 
-## Why does a no-permission plugin need approval?
+## Do both devices need the plugin?
 
-An empty capability list means no additional capabilities are requested.
-Running installed code is still an explicit user decision. Choose **Allow running**, then enable it.
+Discovery and pairing only require Synra on both devices. A plugin that uses local services can run on one device. If it sends events for a peer to handle, the peer also needs an enabled plugin with permission to receive those events.
 
-## Do I need a JavaScript client?
+## Why have optional permissions if they start enabled?
 
-No. The native template uses the Rust SDK. The host opens a page and renders its view tree.
+The local host grants supported declarations on installation. An optional grant can be unavailable on one platform or disabled later. For example the phone initiates a request while only the PC reads a Windows selection. Keep unrelated actions usable when a grant is missing.
 
-## Can a plugin directly access the OS?
+## Can a plugin watch the clipboard?
 
-Wasm calls host imports. The host checks grants and scope at call time. Pairing cannot replace
-an explicit decision required from the receiver.
+The Android bridge permits one read during a foreground press. A write from a reply must match the current page and contacted peer. Hiding or reopening a page invalidates the pending gesture.
 
-## Does an API in the SDK work on every host?
+## Can a plugin access a file path?
 
-Check the platform and the current grant. For example, a plugin may declare `device:list` as
-optional. If the user declines, the counter can run and the host denies device reads.
-Handle errors even after `env_can` succeeds.
+Use `selectFile` with a target and binding. The host provides a single-use handle after confirmation. The reserved `foreground` request is restricted to the peer that made the direct request. Both paths keep filesystem access in the host.
 
-## Can I use a device name as a target?
+## Why is a plugin unavailable after sync?
 
-Use its canonical UUID. Names are display text and can change or collide.
-A device discovered as `desktop` is a valid computer candidate without identifying its exact OS.
+Check the receiving host version, required capabilities, publisher trust and safe mode. Sync never overwrites an installed plugin. A timeout can also mean the reply was lost. Inspect the target before trying again.
 
-## Can a plugin keep working after I leave its page?
+## What survives closing the page?
 
-Only work with an appropriate host-owned lifetime can outlive a page.
-An interactive control session ends when its page is hidden or closed, permissions change or
-the connection is lost. Mobile background execution is not guaranteed.
+Enabled plugins can handle permitted background events. Release gesture capture and abandon pending page requests on close. Do not assume Android keeps a background process alive.
 
-## Are paired connections encrypted?
+## Where can I report a problem?
 
-Current device communication uses plain TCP. The pairing code is a human check, not a shared
-encryption secret. Use a trusted local network.
-
-## What does a successful test prove?
-
-See [Testing](/plugins/testing). A rendered page, real component, loopback connection and
-physical platform effect are different evidence.
-
-## Where do I report a problem?
-
-Use the plugin repository for plugin behavior, the application repository for page hosting and
-management, and the core repository for the kernel, SDK or author tool. Include versions and
-the first error without private data.
+Report panel rendering and device management to the [app](https://github.com/synra-rs/synra/issues), toolchain or contract problems to [Core](https://github.com/synra-rs/synra-core/issues), and feature bugs to the plugin's repository. Include a minimal example with no private content.

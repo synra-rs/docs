@@ -1,11 +1,12 @@
 ---
 title: Signing & Packaging
+description: Sign plugin files, package a local installer and validate a static registry index.
 ---
 
 # Signing & Packaging
 
 Build, verify, sign and package the exact files you intend to distribute.
-The author CLI's publish command validates a static distribution; it does not silently upload it.
+The CLI's publish command validates a static distribution locally. Uploading is a separate action.
 
 ## Create a signing key
 
@@ -13,8 +14,8 @@ The author CLI's publish command validates a static distribution; it does not si
 synra-plugin sign --generate-key
 ```
 
-The command prints private signing material. Store it securely outside the project and package;
-follow the output for the corresponding public key. A signing key file contains 32 bytes as hex.
+The command prints private signing material. Store it securely outside the project and package.
+Follow the output for the corresponding public key. A signing key file contains 32 bytes as hex.
 
 ::: warning Keep private signing material out of logs
 Do not run key generation in shared CI logs or commit its output.
@@ -40,8 +41,9 @@ It does not make an unreviewed publisher trustworthy or grant any capability.
 synra-plugin pack --dir dist --out plugin.synra
 ```
 
-Open `plugin.synra` in the desktop plugin manager. Check the publisher fingerprint and
-permissions before approving. For registry distribution, run `synra-plugin pack --dir dist --out plugin.tgz`.
+Open `plugin.synra` in the desktop plugin manager or the Android package picker.
+Check the publisher fingerprint and permissions before installing and enabling. Plugin signatures,
+Windows code signing and Android APK signing are independent. For registry distribution, run `synra-plugin pack --dir dist --out plugin.tgz`.
 The two formats contain the same signed files but use different archive formats.
 
 ## Static distribution
@@ -61,9 +63,10 @@ with your command template.
 
 ## Updates and user decisions
 
-Use meaningful versions and keep publisher identity consistent.
-New capabilities require review; an installed update is not permission to run every new operation.
-Key changes and revoked publishers also have their own trust decisions.
+Increase the version and preserve the publisher ID and signing identity. Desktop automatic
+updates require a matching trusted key, no new capabilities and an eligible version.
+Manual upgrades require reviewing the new package. Revoking a key disables every plugin
+using its fingerprint. Device sync only installs a missing plugin.
 
 ## Next
 

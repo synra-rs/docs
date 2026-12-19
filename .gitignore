@@ -21,3 +21,6 @@ npm-debug.log*
 pnpm-debug.log*
 
 # 冻结摘要保留在 types/frozen/，是要提交的构建元数据
+
+# Local tool caches and example builds
+target/

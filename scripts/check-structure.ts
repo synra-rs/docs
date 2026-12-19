@@ -21,7 +21,7 @@
  * code fences and table rows are skipped. Removing the flag is what marks a page as translated, and
  * `check-public-content.ts` reports how many remain so the gap stays visible.
  *
- * The two `index.md` files are excluded entirely: they carry no prose, only frontmatter.
+ * The two `index.md` files are excluded entirely: they use localized VitePress hero and feature frontmatter.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

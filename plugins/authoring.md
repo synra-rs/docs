@@ -1,5 +1,6 @@
 ---
 title: Writing the Logic
+description: Route native plugin events, process replies and send files using the Rust SDK.
 ---
 
 # Writing the Logic
@@ -34,43 +35,57 @@ It prepares the package in a temporary directory before replacing `dist/`.
 A failed rebuild preserves the previous package. The native view is part of the component.
 For a signed package, [sign before packing](/plugins/publishing).
 
-## Calling the host
+## Choose the host role
 
-Import `synra_plugin_sdk::host`. Each WIT import is either explicitly ungated or names its
-required capability. Scoped checks still happen for the concrete call.
+Use `host::env_host_kind()` to choose the desktop or mobile flow. A plugin can run on
+both devices and request different optional capabilities on each. Check the grant at the
+point of use. In a view, keep `read` free of external effects.
 
-Environment queries read facts. Storage, network, platform effects and device operations require
-their own authority. Some host adapters explicitly refuse groups they do not implement;
-the presence of an SDK function is not a success guarantee.
+```rust
+use synra_plugin_sdk::host;
 
-## Events
+fn can_request_file() -> bool {
+    host::env_host_kind() == "desktop"
+        && host::env_can("file:transfer:selection")
+        && host::env_can("file:transfer:send")
+}
+```
 
-Declare emitted events under your full `_plugin.<id>.` namespace and route receivers through
-`handles`. Headless event delivery uses `on_event`; there is no dynamic headless subscribe import.
+This is a preliminary check. The host still requires the current paired sender, device
+access, an eligible foreground window and a supported platform.
 
-The host adds sender identity, request and trace context, validates declared payloads and
-rechecks installation and grants. A successful emit acknowledges queueing, not remote execution.
-The host sends local page interactions to `views::Guest::interact`.
+## Send and match events
 
-## Storage and migration
+Declare the payload in `events`, receivers in `handles` and access in `capabilities`.
+In a button handler generate a request ID, bind it to the selected device and record
+a deadline. Send the declared event with `host::device_send`. A successful return means
+local queueing. Handle the reply in `on_event` and reject mismatches or duplicates.
 
-Local storage is namespaced by plugin. Use the matching read and write capabilities.
-Secure-storage imports exist in the contract, but the current application host explicitly refuses
-them; do not describe them as working encrypted storage on every device.
+On the receiver, associate the local action ticket with the remote request. When the private completion arrives, check the peer, ticket, action and expiry before replying. See [events](/reference/events).
 
-Write migrations so interruption and repeated attempts are safe. Do not assume exactly-once
-execution or rollback of all effects when a migration fails.
+## Transfer a file
 
-## Persistent operations
+| Source | Call | Successful result |
+| --- | --- | --- |
+| User chose a file | `host::transfer_send(handle)` in that same interaction | Transfer ID |
+| Direct peer asked for the active Explorer selection | `host::transfer_send("foreground")` during that incoming event | Request ID for the private completion |
 
-Bind work to its selected device, plugin and session. Recheck cancellation and authorization
-after asynchronous steps, and release owned resources on stop, update, disconnection or revocation.
+For a picker, consume the handle once and retain only the resulting transfer ID.
+Read `host::transfer_status(id)` for `state`, `acknowledged` and `total`.
+After `host::transfer_cancel(id)`, check the final state. The file may already have arrived.
 
-Pointer control uses the host's `input-session` service: the sender needs `device:input` and
-target-scoped `device:send`; the receiver needs `platform:control-pointer` and explicit session
-consent. The plugin does not call a raw native-pointer function or approve the receiver's dialog.
+For a foreground request, the host fixes the recipient. Report a queued selection as
+pending until the receiving user accepts and the transfer completes. The component
+never receives the file's bytes or a filesystem path.
 
-## Next
+## Local state and input sessions
+
+Use scoped local storage for durable state. Handle interrupted migrations and retry safely.
+Do not rely on secure storage or broadcast imports in the current native host.
+
+Start an input session from an explicit user action on the phone with `device:input` and
+scoped send access. A running receiver with `platform:control-pointer` accepts a valid
+request without a second prompt. Release capture on stop, focus loss, disconnect or revocation.
 
 - [Building a UI](/plugins/ui).
 - [Testing](/plugins/testing).

@@ -1,5 +1,6 @@
 ---
 title: 目录结构
+description: 查看 Rust 插件的组件入口、原生页面、事件处理和打包文件。
 ---
 
 # 目录结构
@@ -8,6 +9,8 @@ title: 目录结构
 
 ```text
 hello-synra/
+├─ .gitignore
+├─ README.md
 ├─ Cargo.toml
 ├─ Cargo.lock
 ├─ rust-toolchain.toml
@@ -20,6 +23,14 @@ hello-synra/
 `native` 模板生成独立 Rust 工作区，Cargo 首次构建时生成锁文件。
 工具链文件指定编译器与 Wasm 目标。`src/lib.rs` 实现插件入口并导出组件。
 `src/view.rs` 保存页面状态并处理交互。`headless` 模板省略页面模块。
+
+## 分离页面与事件处理
+
+页面随用户打开和关闭。已启用的插件在页面关闭后仍可处理获准的后台事件。需要双端通信时，可以将事件处理从页面模块中分离出来。
+
+- 在 `view.rs` 中管理当前页面的输入、设备选择和交互状态。
+- 在 `on_event` 中校验事件来源和负载。逻辑较多时，可单独创建 `events.rs`。
+- 将请求与回执的匹配规则写成独立函数，测试超时、重复和设备不匹配的情况。
 
 ## 包布局
 

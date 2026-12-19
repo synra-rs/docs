@@ -1,5 +1,6 @@
 ---
 title: The Manifest
+description: Declare a Wasm component, native controls, scoped events and optional capabilities.
 ---
 
 # The Manifest
@@ -26,7 +27,7 @@ and requested capabilities.
 }
 ```
 
-The counter works with or without device access. The user must still approve execution.
+Installing and enabling grants available permissions, including optional ones.
 
 ## Runtime artifacts
 
@@ -37,7 +38,7 @@ and handles its declared bindings. Omit `view` for a background component.
 Pages require `view.protocol` set to the integer `1`. The host rejects a missing or unknown
 page version even when the WIT version matches. Declare extra controls for each host role
 under [`view.components`](./ui.md#declare-the-page). These declarations grant no permissions.
-The desktop app rejects Web page bundles.
+The native package contains a single component. A separate HTML bundle is rejected.
 
 ## Capabilities
 
@@ -48,6 +49,8 @@ on the receiving host without adding a directly callable native function.
 Mark optional functionality with `optional: true` where appropriate, and handle refusal.
 A declared capability does not prove that the selected host or platform implements it.
 
+In the example above, only the device list depends on `device:list`. The counter still works if access is denied. See [capabilities](/reference/capabilities) for other grants and scopes.
+
 ## Actions and events
 
 Declare callable actions in `actions`, emitted event schemas in `events`, and reception selectors
@@ -55,14 +58,13 @@ in `handles`. Plugin event names include the full scoped id:
 `_plugin.@your-scope/hello-synra.ready`.
 
 Verify checks the actual component ABI and imports. It cannot prove every action branch or
-declared event schema is implemented correctly; exercise them in a real host.
+declared event schema is implemented correctly. Exercise them in a real host.
 
 ## Schema and version alignment
 
 Use the [manifest schema](/schema/manifest/v1.json) for editor validation and the matching
 CLI's verify command for runtime-specific checks.
-The current schema is maintained as a development contract; do not infer immutable release
-compatibility from the `v1` path.
+The current schema is maintained as a development contract. Check the current toolchain even when the schema URL is unchanged.
 
 Keep SDK, CLI and host compatible. Rebuilds remove stale signatures, so sign the final package.
 

@@ -2,7 +2,7 @@
  * Lint rules for this repository.
  *
  * Flat config, no framework plugin: this repository has no framework code. What it has is VitePress
- * config, Vue components for the home page, and Node scripts that read the repository.
+ * config, theme entry points, and Node scripts that read the repository.
  *
  * The rules that earn their place here are the ones that catch mistakes this repository has
  * actually made:
@@ -25,6 +25,7 @@ export default antfu({
 
   ignores: [
     'dist',
+    'target',
     'node_modules',
     '.vitepress/cache',
     '.vitepress/.temp',
