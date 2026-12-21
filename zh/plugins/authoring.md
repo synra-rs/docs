@@ -63,11 +63,17 @@ fn can_request_file() -> bool {
 
 | 来源 | 调用 | 成功返回 |
 | --- | --- | --- |
-| 用户通过选择器指定文件 | 在同一次交互中调用 `host::transfer_send(handle)` | 传输任务 ID |
-| 对端请求获取前台资源管理器选区 | 在处理本次定向事件时调用 `host::transfer_send("foreground")` | 用于匹配私有完成事件的请求 ID |
+| 用户通过选择器指定文件 | 在同一次交互中调用 `transfers::send(handle)?` | 传输任务 ID |
+| 对端请求获取前台资源管理器选区 | 在处理本次定向事件时调用 `transfers::selection()?` | 用于匹配私有完成事件的请求 ID |
 
-选择器句柄只能消费一次，调用后保留传输任务 ID。用 `host::transfer_status(id)` 查询
-`state`、`acknowledged` 和 `total`。调用 `host::transfer_cancel(id)` 后仍需检查终态，文件可能已经送达。
+引入 `synra_plugin_sdk::transfers`。选择器句柄只能消费一次，调用后保留 `TransferId`。
+前台选区请求需要同时持有 `file:transfer:send` 和 `file:transfer:selection`，返回
+`SelectionRequestId`，用它的 `into_string()` 匹配私有完成事件。用传输任务的 `id.status()` 查询
+`state`、`acknowledged` 和 `total`。调用 `id.cancel()` 后仍需检查终态，文件可能已经送达。
+暂时无法读取进度时保留任务 ID，让用户选择刷新或停止跟踪。
+
+接入 Android 系统分享时，在清单中声明 `"shareHandlers": [{"kinds": ["file"]}]`，
+为选定设备显示一个可用的 `selectFile` 控件。声明本身不授予权限。宿主仍会检查活动页面、文件发送权限和用户确认。
 
 前台选区请求由宿主锁定接收方。排队成功时提示等待接收，对方同意并完成传输后才能报告送达。
 组件无法取得文件内容和本地路径。

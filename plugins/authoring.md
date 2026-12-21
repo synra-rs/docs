@@ -67,12 +67,21 @@ On the receiver, associate the local action ticket with the remote request. When
 
 | Source | Call | Successful result |
 | --- | --- | --- |
-| User chose a file | `host::transfer_send(handle)` in that same interaction | Transfer ID |
-| Direct peer asked for the active Explorer selection | `host::transfer_send("foreground")` during that incoming event | Request ID for the private completion |
+| User chose a file | `transfers::send(handle)?` in that same interaction | Transfer ID |
+| Direct peer asked for the active Explorer selection | `transfers::selection()?` during that incoming event | Request ID for the private completion |
 
 For a picker, consume the handle once and retain only the resulting transfer ID.
-Read `host::transfer_status(id)` for `state`, `acknowledged` and `total`.
-After `host::transfer_cancel(id)`, check the final state. The file may already have arrived.
+Import `synra_plugin_sdk::transfers`. The first operation returns a `TransferId`.
+The second returns a `SelectionRequestId` and requires both `file:transfer:send` and
+`file:transfer:selection`. Match its `into_string()` value to the private completion.
+Use the job's `id.status()` for `state`, `acknowledged` and `total`.
+After `id.cancel()`, check the final state. The file may already have arrived.
+Keep the job ID across temporary read failures. Let the user refresh or stop tracking it.
+
+For Android system sharing, declare `"shareHandlers": [{"kinds": ["file"]}]`
+in the manifest and render one eligible `selectFile` control for the chosen device.
+The declaration does not grant access. The host still checks the active view,
+the file send grant and the user's confirmation.
 
 For a foreground request, the host fixes the recipient. Report a queued selection as
 pending until the receiving user accepts and the transfer completes. The component

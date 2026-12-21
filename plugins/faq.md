@@ -23,7 +23,7 @@ The Android bridge permits one read during a foreground press. A write from a re
 
 ## Can a plugin access a file path?
 
-Use `selectFile` with a target and binding. The host provides a single-use handle after confirmation. The reserved `foreground` request is restricted to the peer that made the direct request. Both paths keep filesystem access in the host.
+Use `selectFile` with a target and binding. The host provides a single-use handle after confirmation. A `transfers::selection()` request is restricted to the peer that made the direct request. Both paths keep filesystem access in the host.
 
 ## Why is a plugin unavailable after sync?
 

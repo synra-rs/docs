@@ -13,7 +13,7 @@ description: "用 Rust 构建带原生界面的计数器，校验 Wasm 导入，
 
 ```sh
 rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
-cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev 2648add90345bdb263a8560f310f934f521b3501 --locked
+cargo +1.99.1 install synra-plugin-cli --git https://github.com/synra-rs/synra-core.git --rev e86f147a20225e4e4e62aeb8ae24b884de35a7f0 --locked
 ```
 
 ## 创建项目
