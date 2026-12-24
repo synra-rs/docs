@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import Ajv2020 from 'ajv/dist/2020.js'
 import definitions from '../types/manifest/definitions.json'
 import identity from '../types/manifest/identity.json'
+import navigation from '../types/manifest/navigation.json'
 import runtime from '../types/manifest/runtime.json'
 import services from '../types/manifest/services.json'
 
@@ -16,8 +17,20 @@ const manifest = {
   type: 'object',
   additionalProperties: false,
   required: ['id', 'version', 'title', 'publisher', 'sdk', 'wit', 'runtime', 'capabilities'],
-  properties: { ...identity, ...runtime, ...services },
-  $defs: definitions,
+  properties: { ...identity, ...runtime, ...services, contributes: { $ref: '#/$defs/navigationSlots' } },
+  if: {
+    required: ['contributes'],
+    properties: {
+      contributes: {
+        anyOf: ['home.actions', 'plugin.actions'].map(slot => ({
+          required: [slot],
+          properties: { [slot]: { minItems: 1 } },
+        })),
+      },
+    },
+  },
+  then: { properties: { runtime: { required: ['view'] } } },
+  $defs: { ...definitions, ...navigation },
 }
 
 export function checkManifest(schemaRoot: string, update: boolean) {
@@ -46,11 +59,23 @@ export function checkManifest(schemaRoot: string, update: boolean) {
   }
   const components = { desktop: ['editText', 'selectFile'], mobile: ['grid', 'gestureSurface'] }
   const extended = { ...native, runtime: { ...native.runtime, view: { ...view, components } } }
-  for (const sample of [background, native, extended]) {
+  const open = { id: 'launch', title: 'Launch', command: 'open', icon: 'application', platforms: ['mobile'] }
+  const inbox = { ...open, id: 'files', command: 'host.openInbox', icon: 'inbox' }
+  const contributes = { 'home.actions': [{ ...open, defaultVisible: true }], 'plugin.actions': [inbox] }
+  const shortcuts = { ...native, contributes, locales: { en: { homeAction: 'Launch', pluginAction: 'Files' } } }
+  for (const sample of [background, native, extended, shortcuts]) {
     if (!validate(sample))
       throw new Error(`Valid CLI project refused: ${ajv.errorsText(validate.errors)}`)
   }
   const rejected: Record<string, unknown>[] = [
+    { contributes, runtime: { headless } },
+    { contributes: { 'home.actions': [open, open] } },
+    { contributes: { 'plugin.actions': [open] } },
+    { contributes: { 'home.actions': [inbox] } },
+    { contributes: { 'home.actions': [{ ...open, platforms: ['mobile', 'mobile'] }] } },
+    { contributes: { 'home.actions': [{ ...open, title: ' ' }] } },
+    { contributes: { 'plugin.actions': [{ ...inbox, defaultVisible: true }] } },
+    { contributes, locales: { en: { homeAction: 'a\nb' } } },
     { schemaVersion: 1 },
     { sdk: {} },
     { runtime: { view } },

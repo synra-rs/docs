@@ -56,6 +56,30 @@ description: 声明 Wasm 组件、原生控件、事件范围和可选权限。
 Verify 检查实际组件 ABI 和导入，不能证明所有动作分支及事件模式都实现正确。
 仍需在真实宿主调用验证。
 
+## 导航槽位
+
+提供 `runtime.view` 的插件可在每个槽位声明一个入口。
+`home.actions` 从首页打开插件自己的页面，`plugin.actions` 从插件工具区打开宿主收件箱。
+两者均不授予文件访问权限。系统分享仍由 `shareHandlers` 声明。
+
+```json
+{
+  "contributes": {
+    "home.actions": [
+      { "id": "transfer", "title": "Transfer", "icon": "arrow-left-right", "platforms": ["mobile"], "command": "open", "defaultVisible": true }
+    ],
+    "plugin.actions": [
+      { "id": "files", "title": "Files", "icon": "inbox", "platforms": ["mobile"], "command": "host.openInbox" }
+    ]
+  }
+}
+```
+
+升级时保持 ID 稳定。平台可选 `desktop`、`mobile` 或同时指定两者，不能重复。
+图标可选 `application`、`arrow-left-right`、`inbox`、`keyboard`。
+在各语言的翻译对象中用 `homeAction` 和 `pluginAction` 提供本地化标题，最多 64 个字符。
+首页入口默认隐藏，设置 `defaultVisible` 为真可建议默认显示。用户的选择优先。
+
 ## Schema 与版本对齐
 
 使用[清单 schema](/schema/manifest/v1.json)获得编辑器校验，

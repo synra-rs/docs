@@ -48,6 +48,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "homeAction": { "$ref": "#/$defs/navigationLabel" },
+        "pluginAction": { "$ref": "#/$defs/navigationLabel" },
         "title": {
           "type": "string",
           "maxLength": 64
