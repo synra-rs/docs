@@ -20,9 +20,15 @@ Check the package ID, version, origin, publisher fingerprint and permissions. **
 
 1. Open a **running** plugin. In its management card choose **Sync to device** on Windows or **同步到其他设备** on Android.
 2. Select an online, paired device. Only an explicit missing-package reply allows sending. A timeout leaves the remote state unknown.
-3. Verify the device and package before sending. Choose **Receive and enable** on Windows Home or **接收并启用** in Android **插件**. The receiving host verifies, installs, grants supported access and starts the plugin.
+3. Verify the device and package before sending. Use the incoming prompt on any page to receive and review the package. Check the publisher and permissions before choosing **Receive and enable**.
 
 Sync carries the manifest, component and any package signature. Settings, private data, keys and permission records stay local. Manage an existing installation on its own device.
+
+## Get the selected file from Windows
+
+Enable the same version of the Synra plugin on both devices. Select one local file up to 256 MiB in File Explorer and leave that window in front. On the phone, open **Transfer text and files**, choose the computer and tap **Get selected file** once.
+
+The phone waits up to 30 seconds for the offer. You can cancel on the plugin page or in the inbox. After verification, save a copy from **File inbox**. APK files are stored without running an installer. If asked to pair again, remove the pairing on both devices and compare the new codes.
 
 ## Which actions need a prompt?
 
@@ -31,7 +37,7 @@ Sync carries the manifest, component and any package signature. Settings, privat
 | Clipboard, supported HTTPS links and supported keyboard shortcuts | Run with the corresponding permissions. Windows checks the target and action again. |
 | Remote input session | An authorized session needs no second prompt. To end it, choose Stop or press Esc in the Synra window on Windows. |
 | Selected text | Direct sharing requires its own grant. Otherwise review the selection locally. |
-| Files | Confirm the chosen file and device when sending from a picker. The recipient reviews each offer before saving. |
+| Ordinary file offers | Confirm the chosen file and device when sending from a picker. The recipient reviews each offer before saving. |
 | Launch a registered application | Windows asks for one launch of a locally registered executable. The remote device cannot provide a path or arguments. |
 
 ## Change access or stop a plugin

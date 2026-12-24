@@ -64,13 +64,18 @@ fn can_request_file() -> bool {
 | 来源 | 调用 | 成功返回 |
 | --- | --- | --- |
 | 用户通过选择器指定文件 | 在同一次交互中调用 `host::transfer_send(handle)` | 传输任务 ID |
-| 对端请求获取前台资源管理器选区 | 在处理本次定向事件时调用 `host::transfer_send("foreground")` | 用于匹配私有完成事件的请求 ID |
+| 对端请求获取前台资源管理器选区 | 在处理本次定向事件时调用 `transfers::selection()` | 用于匹配私有完成事件的请求 ID |
 
 选择器句柄只能消费一次，调用后保留传输任务 ID。用 `host::transfer_status(id)` 查询
 `state`、`acknowledged` 和 `total`。调用 `host::transfer_cancel(id)` 后仍需检查终态，文件可能已经送达。
 
-前台选区请求由宿主锁定接收方。排队成功时提示等待接收，对方同意并完成传输后才能报告送达。
-组件无法取得文件内容和本地路径。
+通过 [主动获取控件](/zh/plugins/ui#主动获取文件) 向已配对设备发送本插件的事件。请求端需要 `device:list`、
+目标发送权限、`file:transfer:read` 和 `file:transfer:send`。响应端需启用相同版本的插件，并授予
+`file:transfer:selection`、`file:transfer:send`、设备列表和目标发送权限。
+
+本次连接只接收 30 秒内提议的单个普通文件，上限 256 MiB。组件无法取得文件内容和本地路径。
+调用 `host::transfer_status(handle)` 读取 `state`、`received` 和 `total`，用 `host::transfer_cancel(handle)` 取消。
+只有本机任务返回 `completed` 才表示文件已校验并保存。其他来件仍由用户确认。
 
 ## 本地状态与输入会话
 

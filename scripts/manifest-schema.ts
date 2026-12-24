@@ -57,7 +57,7 @@ export function checkManifest(schemaRoot: string, update: boolean) {
     runtime: { headless: { ...headless, stateful: true }, view },
     capabilities: [{ cap: 'device:list', optional: true }],
   }
-  const components = { desktop: ['editText', 'selectFile'], mobile: ['grid', 'gestureSurface'] }
+  const components = { desktop: ['editText', 'selectFile'], mobile: ['grid', 'requestFile', 'gestureSurface'] }
   const extended = { ...native, runtime: { ...native.runtime, view: { ...view, components } } }
   const open = { id: 'launch', title: 'Launch', command: 'open', icon: 'application', platforms: ['mobile'] }
   const inbox = { ...open, id: 'files', command: 'host.openInbox', icon: 'inbox' }

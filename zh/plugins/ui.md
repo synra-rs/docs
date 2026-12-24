@@ -107,10 +107,14 @@ fn controls() -> Vec<ViewNode> {
 先核对节点、绑定、页面和目标，再于同一次交互中消费 `ViewInput::Attachment(handle)`。
 详见[发送文件](/zh/plugins/authoring#发送文件)。
 
-Android 可以把系统分享的文件交给同一个控件。当前宿主会查找运行中的页面插件，
-要求声明 `platform:read-clipboard`、`file:transfer:selection` 且已获准 `file:transfer:send`。
-只有一个符合条件的插件时才显示首页快捷入口。选中目标设备后，打开的页面需有唯一的文件控件。
-请只申请业务实际需要的权限，Android 内容 URI 始终由宿主保管。
+Android 根据 `shareHandlers` 中声明的文件处理能力分发系统分享。打开的页面需为选定设备提供唯一的文件选择控件，内容 URI 始终由宿主保管。
+
+## 主动获取文件
+
+在发起请求的平台声明 `requestFile`，将 `pull` 加入绑定列表。选定在线的已配对设备后，返回
+`ViewNode::request_file(22, "获取选中文件", &peer.id, "pull")`。
+核对节点、绑定、页面和目标后，在同一次交互中向该设备调用一次 `host::device_send`。
+保留 `ViewInput::Attachment(handle)` 中的句柄作为本机任务 ID。权限和完成条件见[发送文件](/zh/plugins/authoring#发送文件)。
 
 ## 触控与剪贴板交互
 

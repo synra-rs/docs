@@ -9,7 +9,7 @@ Connect a Windows PC and an Android phone for the first time. [Install Synra](/g
 
 ## 1. Identify your devices
 
-Connect both devices to the same trusted local network. Open Synra and keep the phone on its Home screen. Traffic is unencrypted, so only connect devices you trust.
+Connect both devices to the same trusted local network. Open Synra and keep the phone on its Home screen. Ordinary transfers use plaintext, so only connect devices you trust.
 
 Check the device name on each screen. If two devices have the same name, press **Ctrl+4** on Windows or open local device settings on Android to rename one.
 

@@ -68,15 +68,21 @@ On the receiver, associate the local action ticket with the remote request. When
 | Source | Call | Successful result |
 | --- | --- | --- |
 | User chose a file | `host::transfer_send(handle)` in that same interaction | Transfer ID |
-| Direct peer asked for the active Explorer selection | `host::transfer_send("foreground")` during that incoming event | Request ID for the private completion |
+| Direct peer asked for the active Explorer selection | `transfers::selection()` during that incoming event | Request ID for the private completion |
 
 For a picker, consume the handle once and retain only the resulting transfer ID.
 Read `host::transfer_status(id)` for `state`, `acknowledged` and `total`.
 After `host::transfer_cancel(id)`, check the final state. The file may already have arrived.
 
-For a foreground request, the host fixes the recipient. Report a queued selection as
-pending until the receiving user accepts and the transfer completes. The component
-never receives the file's bytes or a filesystem path.
+Use a [file request control](/plugins/ui#request-a-file) to send a declared event. Both
+devices need the same plugin version, `device:list`, permission to send to the peer and
+`file:transfer:send`. The requester also needs `file:transfer:read` and the responder needs
+`file:transfer:selection`.
+
+The connection accepts one ordinary file of up to 256 MiB proposed within 30 seconds.
+The plugin receives no paths or file bytes. Read `state`, `received` and `total` through
+`host::transfer_status(handle)`. Cancel with `host::transfer_cancel(handle)`. Only the local
+`completed` state confirms verification and storage. Independent offers require user approval.
 
 ## Local state and input sessions
 

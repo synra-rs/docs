@@ -453,6 +453,7 @@
           "grid",
           "editText",
           "selectFile",
+          "requestFile",
           "gestureSurface"
         ]
       }

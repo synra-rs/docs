@@ -116,11 +116,17 @@ online paired target. The host supplies the localized label and owns the confirm
 Validate the node, binding, view and peer, then consume `ViewInput::Attachment(handle)`
 in that interaction. See [sending a file](/plugins/authoring#transfer-a-file).
 
-Android can route shared files to the same control. The current host looks for an active
-view declaring `platform:read-clipboard` and `file:transfer:selection`, with
-`file:transfer:send` granted. The home shortcut requires exactly one eligible plugin.
-The open panel needs a single file control for the selected device. Only request permissions
-your feature actually uses. Android content URIs remain in the host.
+Android routes shared files through plugins that declare `shareHandlers` for files. The
+open panel needs a single file selection control for the chosen device. Android content URIs
+stay in the host.
+
+## Request a file
+
+Declare `requestFile` for the requesting role and add `pull` to the bindings. Render
+`ViewNode::request_file(22, "Get selected file", &peer.id, "pull")` for an online paired device.
+Validate the interaction, then call `host::device_send` once for that peer within the same
+interaction. Keep the opaque `ViewInput::Attachment(handle)` as the local job ID.
+See [file transfers](/plugins/authoring#transfer-a-file) for permissions and completion.
 
 ## Touch and clipboard interactions
 

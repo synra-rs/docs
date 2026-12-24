@@ -58,7 +58,7 @@
     "uniqueItems": true,
     "maxItems": 4,
     "items": {
-      "enum": ["grid", "editText", "selectFile", "gestureSurface"]
+      "enum": ["grid", "editText", "selectFile", "requestFile", "gestureSurface"]
     }
   },
   "nativeView": {

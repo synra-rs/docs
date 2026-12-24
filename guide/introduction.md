@@ -20,7 +20,7 @@ Open **Plugins** to install, enable or disable plugins. Plugins share the same d
 When a plugin needs to run on both devices, [sync the package](/guide/plugins) to the other device. The receiving app grants access based on local capabilities. Settings and private data stay on the original device.
 
 ::: warning Use a trusted LAN
-The current TCP connection carries data in plaintext. Comparing the pairing code helps you check a request, but it cannot authenticate a device cryptographically. Avoid sending sensitive data.
+On-demand file requests use an encrypted connection authenticated with pairing keys. Ordinary attachments, text and plugin sync use plaintext. Avoid sending sensitive data.
 :::
 
 ## How plugins work
