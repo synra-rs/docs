@@ -63,8 +63,8 @@ declared event schema is implemented correctly. Exercise them in a real host.
 ## Navigation slots
 
 A plugin with `runtime.view` can declare one shortcut per slot.
-`home.actions` opens the plugin's own page. `plugin.actions` opens the host inbox from the toolbar.
-Neither action grants file access. System sharing still uses `shareHandlers`.
+`home.actions` opens the plugin page. `plugin.actions` invokes a local binding on that page.
+Declare `showFiles` in `runtime.view.bindings` and publish a matching `ViewNode::header_action` in the root column. A shortcut grants no file access.
 
 ```json
 {
@@ -73,14 +73,14 @@ Neither action grants file access. System sharing still uses `shareHandlers`.
       { "id": "transfer", "title": "Transfer", "icon": "arrow-left-right", "platforms": ["mobile"], "command": "open", "defaultVisible": true }
     ],
     "plugin.actions": [
-      { "id": "files", "title": "Files", "icon": "inbox", "platforms": ["mobile"], "command": "host.openInbox" }
+      { "id": "files", "title": "Files", "icon": "folder", "platforms": ["mobile"], "command": "plugin.invoke", "binding": "showFiles" }
     ]
   }
 }
 ```
 
 Keep each ID stable across updates. Target `desktop`, `mobile`, or both without duplicates.
-Icons are `application`, `arrow-left-right`, `inbox`, or `keyboard`.
+Icons are `application`, `arrow-left-right`, `folder`, or `keyboard`.
 Use `homeAction` and `pluginAction` inside each locale for translated labels (up to 64 characters).
 Home shortcuts start hidden unless `defaultVisible` is true. The user's preference takes priority.
 

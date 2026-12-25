@@ -76,13 +76,19 @@ After `host::transfer_cancel(id)`, check the final state. The file may already h
 
 Use a [file request control](/plugins/ui#request-a-file) to send a declared event. Both
 devices need the same plugin version, `device:list`, permission to send to the peer and
-`file:transfer:send`. The requester also needs `file:transfer:read` and the responder needs
+`file:transfer:send`. The requester also needs `file:transfer:read` and `file:transfer:receive`. The responder needs
 `file:transfer:selection`.
 
 The connection accepts one ordinary file of up to 256 MiB proposed within 30 seconds.
 The plugin receives no paths or file bytes. Read `state`, `received` and `total` through
 `host::transfer_status(handle)`. Cancel with `host::transfer_cancel(handle)`. Only the local
 `completed` state confirms verification and storage. Independent offers require user approval.
+
+## Manage private copies
+
+Ordinary pushes target the same plugin ID. The receiver must declare and hold `file:transfer:receive`. Deferred prompts remain on Home. Cancellation requires `file:transfer:cancel`.
+
+Read up to 32 entries with `files::list(None)` and pass the returned `next` cursor to continue. Wrap an entry ID with `files::FileId::from_saved` and call `info` or `remove`. Ask for confirmation before removal. Invoke `export` or `reveal` on a user press. An accepted export request still needs a destination. Each space holds up to 4096 files and 1 GiB.
 
 ## Local state and input sessions
 

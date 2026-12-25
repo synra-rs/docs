@@ -59,8 +59,8 @@ Verify 检查实际组件 ABI 和导入，不能证明所有动作分支及事�
 ## 导航槽位
 
 提供 `runtime.view` 的插件可在每个槽位声明一个入口。
-`home.actions` 从首页打开插件自己的页面，`plugin.actions` 从插件工具区打开宿主收件箱。
-两者均不授予文件访问权限。系统分享仍由 `shareHandlers` 声明。
+`home.actions` 从首页打开插件自己的页面。`plugin.actions` 通过 `plugin.invoke` 触发本页操作。
+把示例中的 `showFiles` 加入 `runtime.view.bindings`，并在根列中发布同名的 `ViewNode::header_action`。入口本身不授予文件权限。
 
 ```json
 {
@@ -69,14 +69,14 @@ Verify 检查实际组件 ABI 和导入，不能证明所有动作分支及事�
       { "id": "transfer", "title": "Transfer", "icon": "arrow-left-right", "platforms": ["mobile"], "command": "open", "defaultVisible": true }
     ],
     "plugin.actions": [
-      { "id": "files", "title": "Files", "icon": "inbox", "platforms": ["mobile"], "command": "host.openInbox" }
+      { "id": "files", "title": "Files", "icon": "folder", "platforms": ["mobile"], "command": "plugin.invoke", "binding": "showFiles" }
     ]
   }
 }
 ```
 
 升级时保持 ID 稳定。平台可选 `desktop`、`mobile` 或同时指定两者，不能重复。
-图标可选 `application`、`arrow-left-right`、`inbox`、`keyboard`。
+图标可选 `application`、`arrow-left-right`、`folder`、`keyboard`。
 在各语言的翻译对象中用 `homeAction` 和 `pluginAction` 提供本地化标题，最多 64 个字符。
 首页入口默认隐藏，设置 `defaultVisible` 为真可建议默认显示。用户的选择优先。
 

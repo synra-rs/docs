@@ -28,9 +28,16 @@ description: "对照原生 SDK 调用、接收端动作与清单权限。"
 | `platform:paste-clipboard` | Windows 在获准写入后模拟 Ctrl+V |
 | `platform:read-selection` | 请求读取 Windows 前台选区 |
 | `platform:share-selection` | 允许直接回传选区，浏览器 Ctrl+C 兜底还需 `platform:simulate-keys` |
-| `file:transfer:send` | 向绑定目标发送已确认文件，或请求取消 |
+| `file:transfer:send` | 向绑定目标发送已确认文件 |
 | `file:transfer:selection` | 配合发送权限，将 Windows 资源管理器选中的单个文件发送给直接请求方 |
-| `file:transfer:read` | 查看本插件发送任务的状态与字节数 |
+| `file:transfer:read` | 查询本插件的收发任务和进度 |
+| `file:transfer:receive` | 声明并授权接收同一插件的文件，普通推送仍需用户确认 |
+| `file:transfer:cancel` | 取消本插件的任务 |
+| `file:private:list` | 分页列举本插件的文件、查询详情 |
+| `file:private:import` | 使用宿主批准的一次性句柄导入 |
+| `file:private:export` | 在 Android 上由用户选择另存位置 |
+| `file:private:reveal` | 在 Windows 上定位本机副本 |
+| `file:private:remove` | 删除本插件的本机副本 |
 
 手机与电脑分别授权。文件发送还会核对配对目标与发送范围。`platform:paste-clipboard` 等接收端能力允许宿主执行相应行为，插件不会因此获得可随意调用的粘贴函数。
 

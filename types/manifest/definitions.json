@@ -84,6 +84,7 @@
       "entry": {
         "$ref": "#/$defs/localName"
       },
+      "sharedFile": { "$ref": "#/$defs/localName" },
       "bindings": {
         "type": "array",
         "description": "Local control bindings, independent of exported actions.",

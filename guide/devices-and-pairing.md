@@ -27,7 +27,7 @@ Search by name or ID. To rename your device, use **Ctrl+4** on Windows or **æœ¬æ
 3. Accept the matching request, then check the paired list on **both** devices. A paired peer can go offline without losing the pairing.
 
 ::: warning Verify who is asking
-Compare the six digits on both devices before accepting. The code is derived from this pairing handshake. File requests use the verified keys. Ordinary transfers still use plaintext, so use a trusted network.
+Compare the six digits on both devices before accepting. The code is derived from this pairing handshake. Ordinary file transfers and file requests use the verified keys. Text and plugin sync still use plaintext, so use a trusted network.
 :::
 
 ## Device links

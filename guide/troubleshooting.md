@@ -21,7 +21,7 @@ If the PC says the package transfer stopped, check the phone first. The sender m
 1. Update both **hosts**, especially the Android APK. Verify that you opened the expected build and [profile](/reference/paths).
 2. Check whether the same plugin ID is installed, disabled or waiting for permission. Sync cannot replace a local package. Manage or update the installed copy there.
 3. Check free space and the publisher fingerprint. Review the trusted package via **插件 → 导入插件包** to isolate an import error from a connection error.
-4. If it is missing, check the target again and retry while both apps are visible. Use **接收并启用** for package sync. The ordinary inbox only stores files.
+4. If it is missing, check the target again and retry while both apps are visible. Use **接收并启用** for package sync. Ordinary files require an enabled plugin with the same ID and permission to receive.
 
 ## A paired device is missing
 

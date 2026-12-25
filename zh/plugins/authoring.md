@@ -70,12 +70,18 @@ fn can_request_file() -> bool {
 `state`、`acknowledged` 和 `total`。调用 `host::transfer_cancel(id)` 后仍需检查终态，文件可能已经送达。
 
 通过 [主动获取控件](/zh/plugins/ui#主动获取文件) 向已配对设备发送本插件的事件。请求端需要 `device:list`、
-目标发送权限、`file:transfer:read` 和 `file:transfer:send`。响应端需启用相同版本的插件，并授予
+目标发送权限、`file:transfer:read`、`file:transfer:receive` 和 `file:transfer:send`。响应端需启用相同版本的插件，并授予
 `file:transfer:selection`、`file:transfer:send`、设备列表和目标发送权限。
 
 本次连接只接收 30 秒内提议的单个普通文件，上限 256 MiB。组件无法取得文件内容和本地路径。
 调用 `host::transfer_status(handle)` 读取 `state`、`received` 和 `total`，用 `host::transfer_cancel(handle)` 取消。
 只有本机任务返回 `completed` 才表示文件已校验并保存。其他来件仍由用户确认。
+
+## 管理私有副本
+
+普通推送只交给相同 ID 的插件。接收端必须声明并获得 `file:transfer:receive`。用户暂缓后可从首页继续确认。取消任务另需 `file:transfer:cancel`。
+
+用 `files::list(None)` 读取最多 32 项，将返回的 `next` 传给下一次调用。用 `files::FileId::from_saved` 包装条目 ID，再调用 `info`、`remove` 或由用户点击触发 `export`、`reveal`。导出请求成功只表示系统已受理。删除前请用户确认。每个空间最多保存 4096 份文件，总计 1 GiB。
 
 ## 本地状态与输入会话
 

@@ -28,7 +28,7 @@ Sync carries the manifest, component and any package signature. Settings, privat
 
 Enable the same version of the Synra plugin on both devices. Select one local file up to 256 MiB in File Explorer and leave that window in front. On the phone, open **Transfer text and files**, choose the computer and tap **Get selected file** once.
 
-The phone waits up to 30 seconds for the offer. You can cancel on the plugin page or in the inbox. After verification, save a copy from **File inbox**. APK files are stored without running an installer. If asked to pair again, remove the pairing on both devices and compare the new codes.
+The phone waits up to 30 seconds for the offer. Cancel the task on the plugin page. After verification, open **My files** in the plugin to export a copy. You can view and delete local copies offline. APK files are stored without running an installer. If asked to pair again, remove the pairing on both devices and compare the new codes.
 
 ## Which actions need a prompt?
 

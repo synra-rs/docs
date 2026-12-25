@@ -28,9 +28,16 @@ A send wildcard allows scoped calls to an individual peer. The native host does 
 | `platform:paste-clipboard` | Windows can issue Ctrl+V after an approved write |
 | `platform:read-selection` | Request a foreground selection on Windows |
 | `platform:share-selection` | Return a selection directly. Browser Ctrl+C fallback also requires `platform:simulate-keys`. |
-| `file:transfer:send` | Send an approved file to its bound device or request cancellation |
+| `file:transfer:send` | Send an approved file to its bound device |
 | `file:transfer:selection` | Together with send access, request one selected file from Windows Explorer for the direct peer |
-| `file:transfer:read` | Read state and byte counts for the plugin's own outgoing transfers |
+| `file:transfer:read` | Inspect this plugin’s transfers and progress |
+| `file:transfer:receive` | Accept files from the same plugin ID after user approval for ordinary pushes |
+| `file:transfer:cancel` | Cancel this plugin’s tasks |
+| `file:private:list` | List private copies by page and read metadata |
+| `file:private:import` | Import with a single-use handle approved by the host |
+| `file:private:export` | Ask the user for an Android document destination |
+| `file:private:reveal` | Locate a copy in Windows Explorer |
+| `file:private:remove` | Delete a local private copy |
 
 The phone and computer need their own grants. File sending also checks the paired target and its send scope. A receiver capability such as `platform:paste-clipboard` authorizes a host behavior without adding a callable paste function.
 

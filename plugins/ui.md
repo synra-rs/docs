@@ -116,9 +116,11 @@ online paired target. The host supplies the localized label and owns the confirm
 Validate the node, binding, view and peer, then consume `ViewInput::Attachment(handle)`
 in that interaction. See [sending a file](/plugins/authoring#transfer-a-file).
 
-Android routes shared files through plugins that declare `shareHandlers` for files. The
-open panel needs a single file selection control for the chosen device. Android content URIs
-stay in the host.
+Declare a file handler in `shareHandlers` and set `runtime.view.sharedFile` to a registered binding such as `pickFile`. Android requires exactly one selection control with that binding on the current page. The URI stays in the host. The user confirms the transfer.
+
+## Nested pages
+
+Use `ViewNode::header_action` to open a local page. Publish `ViewNode::back` in the root column to handle the toolbar and system back actions. Keep the page stack in the plugin. Use `ViewNode::group` for lists, action rows and menus, `feedback` for results and `progress` for percentages from 0 to 100. Keep node IDs stable and validate each binding against the current page.
 
 ## Request a file
 

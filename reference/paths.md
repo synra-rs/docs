@@ -29,7 +29,7 @@ Use an existing preview profile only if you know its path. In PowerShell, substi
 | `native-profile.lock` | Native profile marker and exclusive lock |
 | `native-session.json` | Desktop startup and abnormal exit tracking |
 | `plugins/` | Installed manifests, components and associated package files |
-| `inbox/received-<request-id>/file-<name>` | Verified attachment in a separate directory for each request |
+| `plugin-files/<space-id>/<file-id>/file-<name>` | Verified copy in the receiving plugin’s private store |
 
 A second launch for the same profile wakes its window. Windows login startup uses the default profile. The app refuses an existing database without its native marker. Avoid fabricating a lock file or reusing an unrelated database.
 
@@ -37,7 +37,7 @@ A second launch for the same profile wakes its window. Windows login startup use
 
 The app keeps the profile in `noBackupFilesDir/profile` in private storage. The preview ID is `com.synra.app.nativepreview`. The release ID is `com.synra.app`. They use separate storage.
 
-Use **文件收件箱 → 已保存** to export a copy to system storage. Recent transfer history ends with the process. Saved files remain available after a restart. Export files you need before clearing data or uninstalling.
+Use **My files** in the Synra plugin to export a copy to system storage. Recent transfer history ends with the process. Saved files remain available after a restart. Export files you need before clearing data or uninstalling.
 
 ## Backup and removal
 

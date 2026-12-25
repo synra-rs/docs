@@ -36,6 +36,6 @@ The [view contract](https://github.com/synra-rs/synra-core/blob/main/wit/source/
 
 ## Unknown outcome
 
-A timeout or `unconfirmed` transfer can follow a successful operation. Inspect the target app or inbox before repeating a paste, shortcut or file transfer. Keep IDs and status for diagnostics without recording file contents or clipboard text.
+A timeout or `unconfirmed` transfer can follow a successful operation. Inspect the target app or receiving plugin before repeating a paste, shortcut or file transfer. Keep IDs and status for diagnostics without recording file contents or clipboard text.
 
 See [events](/reference/events) and [troubleshooting](/guide/troubleshooting).

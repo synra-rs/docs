@@ -58,10 +58,10 @@ export function checkManifest(schemaRoot: string, update: boolean) {
     capabilities: [{ cap: 'device:list', optional: true }],
   }
   const components = { desktop: ['editText', 'selectFile'], mobile: ['grid', 'requestFile', 'gestureSurface'] }
-  const extended = { ...native, runtime: { ...native.runtime, view: { ...view, components } } }
+  const extended = { ...native, runtime: { ...native.runtime, view: { ...view, components, sharedFile: 'increment' } } }
   const open = { id: 'launch', title: 'Launch', command: 'open', icon: 'application', platforms: ['mobile'] }
-  const inbox = { ...open, id: 'files', command: 'host.openInbox', icon: 'inbox' }
-  const contributes = { 'home.actions': [{ ...open, defaultVisible: true }], 'plugin.actions': [inbox] }
+  const toolbar = { ...open, id: 'files', command: 'plugin.invoke', binding: 'increment', icon: 'folder' }
+  const contributes = { 'home.actions': [{ ...open, defaultVisible: true }], 'plugin.actions': [toolbar] }
   const shortcuts = { ...native, contributes, locales: { en: { homeAction: 'Launch', pluginAction: 'Files' } } }
   for (const sample of [background, native, extended, shortcuts]) {
     if (!validate(sample))
@@ -71,10 +71,13 @@ export function checkManifest(schemaRoot: string, update: boolean) {
     { contributes, runtime: { headless } },
     { contributes: { 'home.actions': [open, open] } },
     { contributes: { 'plugin.actions': [open] } },
-    { contributes: { 'home.actions': [inbox] } },
+    { contributes: { 'plugin.actions': [{ ...open, command: 'plugin.invoke' }] } },
+    { contributes: { 'plugin.actions': [{ ...toolbar, binding: 'bad binding' }] } },
+    { contributes: { 'home.actions': [{ ...open, binding: 'increment' }] } },
+    { contributes: { 'home.actions': [toolbar] } },
     { contributes: { 'home.actions': [{ ...open, platforms: ['mobile', 'mobile'] }] } },
     { contributes: { 'home.actions': [{ ...open, title: ' ' }] } },
-    { contributes: { 'plugin.actions': [{ ...inbox, defaultVisible: true }] } },
+    { contributes: { 'plugin.actions': [{ ...toolbar, defaultVisible: true }] } },
     { contributes, locales: { en: { homeAction: 'a\nb' } } },
     { schemaVersion: 1 },
     { sdk: {} },
@@ -90,6 +93,7 @@ export function checkManifest(schemaRoot: string, update: boolean) {
   for (const invalid of [
     { entry: view.entry },
     { ...view, protocol: 2 },
+    { ...view, sharedFile: '*' },
     { ...view, components: { desktop: ['grid', 'grid'] } },
     { ...view, components: { mobile: ['html'] } },
     { ...view, components: { web: [] } },

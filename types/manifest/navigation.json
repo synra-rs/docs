@@ -11,7 +11,7 @@
     "properties": {
       "id": { "type": "string", "pattern": "^[a-zA-Z0-9_.-]{1,64}$" },
       "title": { "$ref": "#/$defs/navigationLabel" },
-      "icon": { "enum": ["application", "arrow-left-right", "inbox", "keyboard"] },
+      "icon": { "enum": ["application", "arrow-left-right", "folder", "keyboard"] },
       "platforms": {
         "type": "array",
         "minItems": 1,
@@ -19,7 +19,8 @@
         "items": { "enum": ["desktop", "mobile"] }
       },
       "defaultVisible": { "type": "boolean", "default": false },
-      "command": { "enum": ["open", "host.openInbox"] }
+      "binding": { "$ref": "#/$defs/localName" },
+      "command": { "enum": ["open", "plugin.invoke"] }
     }
   },
   "navigationSlots": {
@@ -31,7 +32,7 @@
         "maxItems": 1,
         "items": {
           "$ref": "#/$defs/navigationEntry",
-          "properties": { "command": { "const": "open" } }
+          "properties": { "command": { "const": "open" }, "binding": false }
         }
       },
       "plugin.actions": {
@@ -39,8 +40,9 @@
         "maxItems": 1,
         "items": {
           "$ref": "#/$defs/navigationEntry",
+          "required": ["binding"],
           "properties": {
-            "command": { "const": "host.openInbox" },
+            "command": { "const": "plugin.invoke" },
             "defaultVisible": { "const": false }
           }
         }

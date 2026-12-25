@@ -107,7 +107,11 @@ fn controls() -> Vec<ViewNode> {
 先核对节点、绑定、页面和目标，再于同一次交互中消费 `ViewInput::Attachment(handle)`。
 详见[发送文件](/zh/plugins/authoring#发送文件)。
 
-Android 根据 `shareHandlers` 中声明的文件处理能力分发系统分享。打开的页面需为选定设备提供唯一的文件选择控件，内容 URI 始终由宿主保管。
+在 `shareHandlers` 中声明文件处理能力，并将 `runtime.view.sharedFile` 设为已注册的绑定名，例如 `pickFile`。Android 只向当前页面上与该绑定精确匹配的一个选择控件投递。未匹配或匹配多项时，用户仍可取消。系统 URI 留在宿主，发送前仍需确认。
+
+## 插件子页
+
+用 `ViewNode::header_action` 打开插件自己的子页，在根列中发布 `ViewNode::back` 响应标题栏和系统返回。页面栈由插件维护。用 `ViewNode::group` 组织列表、操作行和菜单，用 `feedback` 展示结果，用 `progress` 展示 0 到 100 的进度。保留稳定节点编号，每次交互都验证绑定和当前页面。
 
 ## 主动获取文件
 
